@@ -22,8 +22,8 @@
       clusters -t > sen.nwk
 #+end_src
 #+begin_export latex
-In my laptop with 8 threads constructing the tree with 2940 complete
-genomes required 13 minutes and 15.3 GB of memory.
+To construct the tree, with 8 threads, it required 19 minutes and
+15.14 GB of memory. This can run in a laptop.
 #+end_export
 #+begin_src latex
   We take a look at our tree (Figure~\ref{fig:sen} which is now ready to
@@ -35,11 +35,10 @@ genomes required 13 minutes and 15.3 GB of memory.
   land -l -r sen.nwk | plotTree 
 #+end_src
 #+begin_src latex
-
   \begin{figure}[h]
     \center
     \includegraphics[width=0.85\textwidth]{senFig}
-    \caption{Quick view of the \textit{S. enterica} tree composed by 2940 genomes. Labels are hidden.}
+    \caption{Quick view of the \textit{S. enterica} tree composed by 2946 genomes. Labels are hidden.}
     \label{fig:sen}
     \end{figure}
 #+end_src

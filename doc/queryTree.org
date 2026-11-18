@@ -12,7 +12,7 @@
 
   \section{Quantifying the phylogenetic tree}
 
-  Our phylogenetic tree contains 2940 genomes. However, so far we have
+  Our phylogenetic tree contains 2946 genomes. However, so far we have
   not look at the composition of our data. We are interested in knowing
   what are the most common organisms present in the phylogenetic
   tree. Table~\ref{tab:freq} list those that have more than 100 entries
@@ -31,13 +31,13 @@
      \toprule
       N° &\% & Taxon ID & Name\\
      \midrule
-    527 & 17.9 & 28901  & \textit{S. enterica} \\
-    267 &  9.0 & 90371  & \textit{S. enterica} subsp. enterica serovar Typhimurium \\
+    529 & 17.9 & 28901  & \textit{S. enterica} \\
+    269 &  9.1 & 90371  & \textit{S. enterica} subsp. enterica serovar Typhimurium \\
     192 &  6.5 & 149539 & \textit{S. enterica} subsp. enterica serovar Enteritidis \\
-    184 &  6.3 & 58095  & \textit{S. enterica} subsp. enterica serovar Agona       \\
+    184 &  6.2 & 58095  & \textit{S. enterica} subsp. enterica serovar Agona       \\
     170 &  5.8 & 59201  & \textit{S. enterica} subsp. enterica                     \\
     168 &  5.7 & 595    & \textit{S. enterica} subsp. enterica Infantis            \\
-    140 &  4.8 & 90370  & \textit{S. enterica} subsp. enterica serovar Typhi       \\
+    140 &  4.7 & 90370  & \textit{S. enterica} subsp. enterica serovar Typhi       \\
     108 &  3.7 & 440524 & \textit{S. enterica} subsp. enterica serovar 4,[5],12:i:-\\
      \bottomrule
     \end{tabular}
@@ -51,13 +51,15 @@
   phylogenetic tree.
 
   We start by counting the number of genomes for this serovar in our
-  dataset.
+  dataset. For this we pick our tree by its root, node 1, and count the
+  number of times the taxon ID for this serovar shows up.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
-  ls all/90371_* | wc -l
+  pickle 1 sen.nwk |
+      grep -c "^90371_"
 #+end_src
 #+begin_src latex
-  To find that we downloaded 267 genomes named as serovar
+  To find that we downloaded 269 genomes named as serovar
   Typhimurium. We query the tree with \texttt{fintac} to identify the
   target clade where our genomes are. We use the hierarchical matching,
   to also include taxonomic children in our query. Additionally, since
@@ -67,12 +69,13 @@
   Table~\ref{tab:Sen} for their taxon-IDs).
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
-  fintac -D temp_2026_Nov_02.db -u "28901|59201" \
+  fintac -H 2026_Nov_02.db\
+	 -u "28901|59201" \
 	 -t 90371 sen.nwk
 #+end_src
 #+begin_src latex
-  We obtain node 2337c, as a cluster as the target node where the
-  highest split score, 91.68\% is obtained (Figure~\ref{fig:finTm}). The
+  We obtain node 2342c, as a cluster as the target node where the
+  highest split score, 91.65\% is obtained (Figure~\ref{fig:finTm}). The
   split score reflects how perfect the division between targets and
   neighbors (non-targets) are. A perfect score of 100\% means they are
   completely distinct from each other. In this case, we note that 173
@@ -82,7 +85,7 @@
   \begin{figure}[h]
   \begin{verbatim}
     #Clade Targets Neighbors Unknowns Split (%) Parent Dist(Parent)
-    2337c  295     173       136      91.68     2298c  0.00109
+    2342c  296     173       136      91.65     2303c  0.00115
   \end{verbatim}
 
   \caption{Output of fintac for serovar Typhimurium}
@@ -94,11 +97,11 @@
   \texttt{neighbors} package documentation for a more precise
   description of the clusters algorithm.
 
-  We visualize the selected node, rooted on its parent node 2298c
+  We visualize the selected node, rooted on its parent node 2303c
   (Figure~\ref{fig:typhimurium}).
 #+end_src
 #+begin_src sh <<typhimurium.sh>>= 
-  pickle -t 2298c sen.nwk | plotTree
+  pickle -t 2303c sen.nwk | plotTree &
 #+end_src
 #+begin_src latex
 
@@ -117,10 +120,10 @@
   our genomes of interest.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
-  mkdir targets neighbors
+  mkdir -p typhimurium/targets typhimurium/neighbors
 #+end_src
 #+begin_src latex
-  We then populate these directories.  For that we query our tree, and
+  We then populate these directories. For that we query our tree, and
   for every leaf hanging on the selected node we copy that to the
   respective folder.
 
@@ -130,54 +133,260 @@
   \.fasta sequence, which we also append.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
-  pickle 2337c |
+  pickle 2342c sen.nwk|
       grep -v '#' |
       while read line;
       do
-	  ln -s $(pwd)/all/${line} $(pwd)/targets/${line}.fasta
+	  ln -sf $(pwd)/all/${line} \
+	     $(pwd)/typhimurium/targets/${line}.fasta
       done
 #+end_src
 #+begin_src latex
-
-  Then we construct the fur database.
-
-  we search the tree for it, setting both the species and the subspecies
-  rank as unknowns, we land on cluster 2337c, whose parental node is
-  2298c. This node has a split score of 91.68\%.
-
-  From this we extract the targets and neighbors, where we obtain no
-  marker regions. Alternatively, when using megablast a total of 7
-  regions, 778bp, could be found.
-
-  We look deeper into the tree. The selected node contains two child
-  cluster nodes: 2338c and 2354c.
-
-  The 2338c one contains 17 genomes. 11 Typhimurium, 5 subs. enterica
-  and 1 s. enterica genomes. This node has a split score of 86.35\%,
-  which is much lower than the initial cluster node.
-
-  The other child node, 2354c contains 587 genomes, 242 of which are
-  typhimurium. This node has a split score of 91.19\%, which is slightly
-  lower than the previous option. If we use this node, however, as our
-  target node then we do obtain 3 marker regions for a total of 564 bps
-  (3Ns).
-
-
-  \section{Salmonella enterica subsps enterica serovar Typhi}
-
-  This serovar has the taxID 90370 and is also a direct child of
-  S. enterica subsps. enterica.
-
-  There are 140 genomes with this taxon. We search the tree for a
-  cluster, setting both the species and subspecies as unknown, and land
-  on node 806c, parental node 805c. This node has a split score of
-  99.82\%.
-
-  From this we extract the set of targets and neighbors to end with 69
-  potential marker regions for a total of 85637 bp (minus 9389N).
+We then construct the neighbors dataset. For this we pick the tree on
+the parental node, and grab everything that is complementary to the
+target node.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
-
+  pickle -t 2303c sen.nwk |
+      pickle -c 2342c |
+      grep -v '#' |
+      while read line;
+      do
+	  ln -sf $(pwd)/all/${line} \
+	     $(pwd)/typhimurium/neighbors/${line}.fasta
+      done
 #+end_src
 #+begin_src latex
+  We construct the fur database. The \texttt{fur} program searches for
+  marker regions that are shared across all genomes in the target set
+  but absent from the neighbors.
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  makeFurDb -o -t typhimurium/targets \
+	    -n typhimurium/neighbors \
+	    -d typhimurium/typhimurium.db
+#+end_src
+#+begin_src latex
+  We run \texttt{fur} with the default parameters. In this comparison we
+  note that in the last subtraction with blastn no potential marker
+  regions remain.
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  fur -d typhimurium/typhimurium.db |
+      cleanSeq > typhimurium/markers.fasta
+#+end_src
+#+begin_src latex
+  To obtain marker material it would be necessary to run \texttt{fur}
+  with megablast, obtaining 778 bp as shown in
+  Figure~\ref{fig:typhfur1}.
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  fur -m -d typhimurium/typhimurium.db |
+      cleanSeq > typhimurium/markers.fasta
+#+end_src
+#+begin_src latex
+  \begin{figure}[h]
+  \begin{verbatim}
+		 Step           Sequences  Length   Ns
+		 -------------  ---------  ------   --
+		 Subtraction_1        159   53596    0
+		 Intersection          44    6353  191
+		 Subtraction_2          7     778   27
+  \end{verbatim}
+  \caption{Output from \texttt{fur} with megablast option for serovar typhimurium.}
+  \label{fig:typhfur1}
+  \end{figure}
+#+end_src
+#+begin_src latex
+  \subsection{Narrowing the target clade}
+  Another alternative, is to narrow our scope of target
+  genomes. Refering back to Figure~\ref{fig:typhimurium} we see that the
+  target node can be further split. The selected node, 2342c, contains
+  two child cluster nodes: 2343c and 2359c.
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  climt -d 1 2342c sen.nwk
+#+end_src
+#+begin_src latex
+  The 2343c one contains 17 genomes. 11 Typhimurium, 5 subs. enterica
+  and 1 s. enterica genomes. This node has a split score of 86.69\%,
+  which is much lower than the initial cluster node. The high number of
+  genomes labelled as belonging to serovar typhimurium in this clade is
+  what lead it to its inclusion in the previous target clade.
+
+  The other child node however, 2354c contains 587 genomes, 243 of which
+  are typhimurium. This node has a split score of 91.20\%, which is
+  higher than the other child node. We focus on this child node and try
+  to use it to search for marker regions.
+
+  For this we need to construct a new subset of targets and neighbors
+  that can be used in our \texttt{fur} analysis.
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  mkdir -p typhimurium/targets2 typhimurium/neighbors2
+#+end_src
+#+begin_src latex
+  We link the new narrower set of target genomes.
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  pickle 2359c sen.nwk |
+      grep -v '#' |
+      while read line;
+      do
+	  ln -sf $(pwd)/all/${line} \
+	     $(pwd)/typhimurium/targets2/${line}.fasta
+      done
+#+end_src
+#+begin_src latex
+  And the expanded set of neighbors.
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  pickle -t 2303c sen.nwk |
+      pickle -c 2359c |
+      grep -v '#' |
+      while read line;
+      do
+	  ln -sf $(pwd)/all/${line} \
+	     $(pwd)/typhimurium/neighbors2/${line}.fasta
+      done
+#+end_src
+#+begin_src latex
+  We construct a new fur database.
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  makeFurDb -t typhimurium/targets2 \
+	    -n typhimurium/neighbors2 \
+	    -d typhimurium/typhimurium2.db\
+	    -o
+#+end_src
+#+begin_src latex
+  And we finally search for marker regions.  If we use this node,
+  however, as our target node then we do obtain 3 marker regions for a
+  total of 564 bps (3Ns).
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  fur -d typhimurium/typhimurium2.db |
+      cleanSeq > markers.fasta
+#+end_src
+#+begin_src latex
+  \section{Salmonella enterica subsps enterica serovar Typhi}
+  The serovary Typhi, taxonID 90370, is also a direct child of
+  S. enterica subsps. enterica as seen in Table~\ref{tab:freq}.
+
+  We start by counting the number of genomes associated with the typhi
+  serovar that are included in our phylogenetic tree.
+#+end_src
+#+begin_src sh <<typhi.sh>>=
+  pickle 1 sen.nwk |
+      grep -c "^90370_"
+#+end_src
+#+begin_src latex
+  We count 140 genomes in our phylogenetic tree. Next, we query the tree
+  to find where these genomes are localized in our tree.
+#+end_src
+#+begin_src sh <<typhi.sh>>=
+  fintac -H 2026_Nov_02.db\
+	 -u "28901|59201"\
+	 -t 90370 sen.nwk
+#+end_src
+#+begin_src latex
+    There are 140 genomes with this taxon. We search the tree for a
+    cluster, setting both the species and subspecies as unknown, and
+    land on node 76c, parental node 75c. This node has a split score of
+    99.82\% (Figure~\ref{fig:finTp}).
+
+
+  \begin{figure}[h]
+  \begin{verbatim}
+   #Clade Targets Neighbors Unknowns Split (%) Parent Dist(Parent)
+     76c  143     1         19       99.82     75c    0.00511
+  \end{verbatim}
+  \caption{Output of fintac for serovar typhi}
+  \label{fig:finTp}
+  \end{figure}
+
+#+end_src
+#+begin_src sh <<typhi.sh>>=
+  pickle -t 75c |
+      land -r -l |
+      plotTree &
+#+end_src
+#+begin_src latex
+  We subset the tree on the parentl node 2303c and visualize it in
+  Figure~\ref{fig:typhi}.
+
+    \begin{figure}[h]
+      \center
+      \includegraphics[width=0.65\textwidth]{typhiFig}
+      \caption{Subtree for serovar typhi}
+      \label{fig:typhi}
+    \end{figure}
+
+  The next step is to prepare the target and neighbor sets for the
+  marker region analysis. We start by constructing the directories.
+#+end_src
+#+begin_src sh <<typhi.sh>>=
+  mkdir -p typhi/targets typhi/neighbors
+#+end_src
+#+begin_src latex
+  Then we populate the target directory.
+#+end_src
+#+begin_src sh <<typhi.sh>>=
+  pickle 76c sen.nwk |
+      grep -v '#' |
+      while read line;
+      do
+	  ln -sf $(pwd)/all/${line} \
+	     $(pwd)/typhi/targets/${line}.fasta
+      done
+#+end_src
+#+begin_src latex
+  And the neighbors directory, which is the parent node minus the target
+  one.
+#+end_src
+#+begin_src sh <<typhi.sh>>=
+  pickle -t 75c sen.nwk |
+      pickle -c 76c |
+      grep -v '#' |
+      while read line;
+      do
+	  ln -sf $(pwd)/all/${line} \
+	     $(pwd)/typhi/neighbors/${line}.fasta
+      done
+#+end_src
+#+begin_src latex
+  We build the fur database.
+#+end_src
+#+begin_src sh <<typhi.sh>>=
+  makeFurDb -t typhi/targets \
+	    -n typhi/neighbors\
+	    -d typhi/typhi.db\
+	    -o
+#+end_src
+#+begin_src latex
+  And run \texttt{fur} with the default parameters.
+#+end_src
+#+begin_src sh <<typhi.sh>>=
+  fur -d typhi/typhi.db |
+      cleanSeq > typhi/markers.fasta
+#+end_src
+#+begin_src latex
+  In total we find 97 marker regions that comprise a total of 126,573
+  bp, excluding Ns, as shown in Figure~\ref{fig:typhifur}).
+
+
+  \begin{figure}[h]
+  \begin{verbatim}
+	     Step           Sequences  Length      Ns
+	     -------------  ---------  ------      --
+	     Subtraction_1        250   276266      0
+	     Intersection         229   166941    191
+	     Subtraction_2         97   135622  11290
+  \end{verbatim}
+  \caption{Output from \texttt{fur} with megablast option for serovar typhi.}
+  \label{fig:typhifur}
+  \end{figure}
+
+  These marker regions can then be subjected to further analysis to
+  identify genes or virulence factors, for example.
 #+end_src

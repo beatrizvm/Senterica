@@ -70,14 +70,14 @@
   following command.
 #+end_src
 #+begin_src sh <<GetDb.sh>>=
-  wget https://neighbors.evolbio.mpg.de/databases/temp_2026_Nov_02.db
+  wget https://neighbors.evolbio.mpg.de/databases/2026_Nov_02.db
 #+end_src
 #+begin_src latex
   This will download a 1.4G file which can be queried locally. We test
   it out by searching for the taxon ID attributed to Humans.
 #+end_src
 #+begin_src sh <<GetDb.sh>>=
-  taxi "homo sapiens" temp_2026_Nov_02.db
+  taxi "homo sapiens" 2026_Nov_02.db
 #+end_src
 #+begin_src latex
   This should gives us something like Table~\ref{tab:HS}.

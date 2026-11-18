@@ -17,7 +17,8 @@
 
 #+end_src
 #+begin_src sh <<QueryNCBI.sh>>=
-  taxi -D 2026_Nov_02.db "Salmonella enterica" | head
+  taxi "Salmonella enterica" 2026_Nov_02.db |
+      head
 #+end_src
 #+begin_src latex
   Table~\ref{tab:Sen} shows the taxon ID, and parent taxon ID, for the
@@ -54,14 +55,14 @@
   restrict this to those that are complete.
 #+end_src
 #+begin_src sh <<QueryNCBI.sh>>=
-  neighbors -l -o -D 2026_Nov_02.db -g -t 28901 |
+  neighbors -l -o -g -t 28901 2026_Nov_02.db|
       wc -l
-  neighbors -l -L complete -o -D 2026_Nov_02.db -g -t 28901|
+  neighbors -l -L complete -o -g -t 28901 2026_Nov_02.db|
       wc -l
 #+end_src
 #+begin_export latex
-We get that there are 643,057 \textit{S.enterica} genomes but only
-0.5\% of them (3,297) are complete.
+We get that there are 639,857 \textit{S.enterica} genomes but only
+0.5\% of them (3,251) are complete.
 #+end_export
 #+begin_src latex
   In a first trial we are only interested in the high-quality genomes so
@@ -77,8 +78,8 @@ We get that there are 643,057 \textit{S.enterica} genomes but only
   the Sen\_accessions.txt file.
 #+end_src
 #+begin_src sh <<QueryNCBI.sh>>=
-  neighbors -l -L complete -o -D 2026_Nov_02.db -g -t 28901|
-      awk 'NR>1{print $2 $3}' |
+  neighbors -l -L complete -o -g -t 28901 2026_Nov_02.db|
+      awk 'NR>1{print $2, $3}' |
       tee TaxID_accessions.txt |
       awk '{print $1}' > Sen_accessions.txt
 #+end_src
@@ -93,7 +94,7 @@ We get that there are 643,057 \textit{S.enterica} genomes but only
 #+end_src
 #+begin_src sh <<QueryNCBI.sh>>=
   datasets summary genome accession \
-	   --inputfile Sen_accession.txt\
+	   --inputfile Sen_accessions.txt\
 	   --as-json-lines > sen.json
 #+end_src
 #+begin_src latex
@@ -117,7 +118,7 @@ We get that there are 643,057 \textit{S.enterica} genomes but only
       awk '{print $1}' > accessions.txt
 #+end_src
 #+begin_src latex
-  We download the 2982 remaining genomes with the dehydrated flag.
+  We download the 2946 remaining genomes with the dehydrated flag.
 #+end_src
 #+begin_src sh <<QueryNCBI.sh>>=
   datasets download genome accession \
