@@ -1,0 +1,11 @@
+*.tex
+!doc/doc.tex
+*.bbl
+*.pdf
+*.out
+*.dvi
+*.aux
+*.log
+*.toc
+*.fls
+*.fdb_latemk
