@@ -10,3 +10,5 @@
 *.toc
 *.fls
 *.fdb_latemk
+*.sh
+!Scripts/rename.sh
