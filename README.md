@@ -37,9 +37,13 @@ in the Script directory.
 The data can be obtained by running the scripts as described in the
 documentation. 
 
-Alternatively, oo download a copy of the November 2026 neighbors
-dataset and a copy of the ready made phylogenetic tree run:
+Alternatively, you can download some of the data used with
 
 ```
 make data
 ```
+
+This will download and unzip (requires the tar command) a copy of the
+November 2026 neighbors dataset, a copy of the ready made phylogenetic
+tree, the list of accessions and the metadata available at the time
+(json format).
