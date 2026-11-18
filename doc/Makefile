@@ -15,7 +15,7 @@ queryTree.tex: queryTree.org
 
 clean:
 	latexmk -C doc.tex
-	rm getData.tex getTree.tex queryTree.tex
+	rm -f getData.tex getTree.tex queryTree.tex
 
 scripts: intro.org getData.org getTree.org 
 	bash org2nw intro.org | notangle -RGetDb.sh > GetDb.sh
