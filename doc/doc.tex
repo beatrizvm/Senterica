@@ -1,0 +1,27 @@
+\documentclass[a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{noweb}
+\usepackage{booktabs}
+
+\usepackage{graphicx}
+\usepackage[sorting=none]{biblatex}
+\bibliography{ref}
+
+\usepackage[hidelinks]{hyperref}
+
+\title{Searching for marker regions in \textit{Salmonella enterica}
+  subsp. enterica serovar Typhimurium and serovar Typi}
+\author{Beatriz Vieira Mourato}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\input{intro}
+\input{getData}
+\input{getTree}
+\input{queryTree}
+
+\printbibliography
+\end{document}
+

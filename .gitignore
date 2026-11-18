@@ -1,7 +1,8 @@
 *.tex
 !doc/doc.tex
-*.bbl
 *.pdf
+!doc/*Fig.pdf
+*.bbl
 *.out
 *.dvi
 *.aux

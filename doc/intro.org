@@ -1,0 +1,101 @@
+#+begin_src latex
+  \chapter{Introduction}
+
+  Following a presentation on ``Classifying E.coli genomes at the
+  species level'' on the 22nd October 2026, and a follow-up meeting on
+  the 23rd October, here I describe an extension of this work to some
+  \textit{Salmonella enterica} serovars, with the aim of identifying
+  marker regions that can be posteriorly used to search for specific
+  genetic elements. Here we focus on serovar Typhymurium and Typhi but
+  the analysis could be expanded to include other serovars or strains
+  of interest.
+
+  First we start by looking at the available data and downloading
+  it. Then we construct a phylogenetic tree which we query to search
+  for serovar Typhimurium and Typhi. Finally, we search for marker
+  regions that distinguish these two serovars from all others.
+
+  \section{Required programs}\label{sec:prog}
+  This report is written in a literate programming style. Meaning that
+  this document contains chunks of text interspersed with chunk of
+  code. The code in this report was tested in a unix-based command line
+  terminal the Windows Linux Subsystem (WSL) environment. However it
+  should run in any unix system such as linux or macOS with no further
+  problems.
+
+  Table~\ref{tab:prog} lists the required programs and packages, and
+  their version, used to run the scripts here described. 
+
+  \begin{table}[h]
+    \center
+    \caption{List of packages and programs required for running the
+      scripts mentioned in this report.}
+    \label{tab:prog}
+    \begin{tabular}{rcl}
+      \toprule
+      Program & Version & Source\\
+      \midrule
+      Biobox~\cite{hau23:bio}    & v1.1 &\url{www.github.com/evolbioinf/biobox} \\
+      Datasets~\cite{ole24:exp}  & v18.33 & \url{www.ncbi.nlm.nih.gov/datasets/}\\
+      Dataformat~\cite{ole24:exp}& v18.33 & \url{www.ncbi.nlm.nih.gov/datasets/}\\
+      Neighbors~\cite{vie24:mar} & v3.0 &\url{www.github.com/evolbioinf/neighbors}\\
+      Phylonium~\cite{klo20:phy} & v1.7 & \url{www.github.com/evolbioinf/phylonium}\\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+
+
+  \section{Neighbors package}\label{sec:neidb}
+
+  This report makes extensive use of the neighbors package available at
+  \url{https://github.com/evolBioInf/neighbors}~\cite{vie24:mar}. This
+  package consists of a set of 15 programs developed to query the NCBI
+  taxonomy and genomy database, as well to query and navigate
+  phylogenetic trees, in newick format.
+
+  Together with the neighbors programs we also provide a neighbors
+  server that is daily updated. The programs that query the NCBI
+  database can remotely connect to this server ensuring that we are
+  using the latest version of the databases. For reproducibility
+  purposes we freeze a copy once per month of the current
+  database. However, these are only stored temporarily for half an
+  year. If necessary, however, the database can also be downloaded
+  locally.
+
+  The list of available databases can be found here:
+  \url{https://neighbors.evolbio.mpg.de/databases/}.
+
+
+  To download a copy of the database for November 2026 we can use the
+  following command.
+#+end_src
+#+begin_src sh <<GetDb.sh>>=
+  wget https://neighbors.evolbio.mpg.de/databases/temp_2026_Nov_02.db
+#+end_src
+#+begin_src latex
+  This will download a 1.4G file which can be queried locally. We test
+  it out by searching for the taxon ID attributed to Humans.
+#+end_src
+#+begin_src sh <<GetDb.sh>>=
+  taxi "homo sapiens" temp_2026_Nov_02.db
+#+end_src
+#+begin_src latex
+  This should gives us something like Table~\ref{tab:HS}.
+
+  \begin{table}[h]
+    \center
+    \caption{First three lines of the output from the taxi command for ``homo sapiens''}
+    \label{tab:HS}
+    \begin{tabular}{rcl}
+      \toprule
+      \# ID     & Parent &  Name \\
+      \midrule
+    9606   & 9605 & Homo sapiens\\
+    63221  & 9606 & Homo sapiens neanderthalensis\\
+    741158 & 9606 & Homo sapiens subsp. 'Denisova'\\
+    \multicolumn{3}{c}{\vdots}\\
+    \bottomrule
+    \end{tabular}
+  \end{table}
+
+#+end_src

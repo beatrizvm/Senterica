@@ -1,0 +1,150 @@
+#+begin_src latex
+  \chapter{Getting the data}
+
+  In a first part, we start by looking at the genomes available for
+  \textit{Salmonella enterica}. We want to know how many are available
+  and their quality. Only afterwards can we download the data and start
+  our search for unique regions.
+
+  To avoid downloading the database from November 2026, we query it
+  remotely but remember that if you want to reproduce this documentation
+  in the future it might be wise to download a copy of it as mentioned
+  in Section~\ref{sec:neidb}.
+
+  We start by obtaining the taxon ID associated with \textit{Salmonella
+    enterica}. To avoid printing all occurrences of the string we crop
+  it to the first 10 entries.
+
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  taxi -D 2026_Nov_02.db "Salmonella enterica" | head
+#+end_src
+#+begin_src latex
+  Table~\ref{tab:Sen} shows the taxon ID, and parent taxon ID, for the
+  first 10 occurrences of the name \textit{Salmonella enterica}. There
+  we see that \textit{Salmonella enterica} has the taxon-ID 28901, and
+  its the direct parent of \textit{Salmonella enterica} subsp. enterica
+  (taxon ID 59201]. We also see that the two serovars we are interested
+    in \textit{Typhimurium} and \textit{Typhi} have the taxon-IDs 90371
+    and 90370, respectively.
+
+  \begin{table}[h]
+    \center
+    \caption{Taxon and Parent ID for the first 10 entries of the name \textit{Salmonella enterica}.}
+    \label{tab:Sen}
+    \begin{tabular}{rrl}
+      \toprule
+      \# ID & Parent & Name \\
+      \midrule
+    28901  & 590   & Salmonella enterica \\
+    59201  & 28901 & Salmonella enterica subsp. enterica\\
+    149539 & 59201 & Salmonella enterica subsp. enterica serovar Enteritidis\\
+    90371  & 59201 & Salmonella enterica subsp. enterica serovar Typhimurium\\
+    595    & 59201 & Salmonella enterica subsp. enterica serovar Infantis\\
+    192955 & 59201 & Salmonella enterica subsp. enterica serovar Kentucky\\
+    90370  & 59201 & Salmonella enterica subsp. enterica serovar Typhi\\
+    108619 & 59201 & Salmonella enterica subsp. enterica serovar Newport\\
+    115981 & 59201 & Salmonella enterica subsp. enterica serovar Montevideo\\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+  We can then quantify the number of genomes available for
+  \textit{S.enterica} . First we list all existing genomes, and then
+  restrict this to those that are complete.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  neighbors -l -o -D 2026_Nov_02.db -g -t 28901 |
+      wc -l
+  neighbors -l -L complete -o -D 2026_Nov_02.db -g -t 28901|
+      wc -l
+#+end_src
+#+begin_export latex
+We get that there are 643,057 \textit{S.enterica} genomes but only
+0.5\% of them (3,297) are complete.
+#+end_export
+#+begin_src latex
+  In a first trial we are only interested in the high-quality genomes so
+  those are the ones we focus on. We start by saving a list of their
+  genome accessions. We query the database with neighbors and the
+  process it with awk. We want to save two versions of this file. One
+  that contains both the genome accessions and the taxon IDs, and a
+  second version that contains only the genome accessions. To avoid
+  repeating a call to the neighbors program we make use of the
+  \texttt{tee} command. This will save an intermediate file called
+  taxID\_accessions and forward it to another awk command from which we
+  extract only the genome accessions and save the resulting list into
+  the Sen\_accessions.txt file.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  neighbors -l -L complete -o -D 2026_Nov_02.db -g -t 28901|
+      awk 'NR>1{print $2 $3}' |
+      tee TaxID_accessions.txt |
+      awk '{print $1}' > Sen_accessions.txt
+#+end_src
+#+begin_src latex
+  Before downloading the genome accessions we need to check their
+  metadata. This allows us to filter out potentially problematic
+  annotations of assemblies. To do so we use the NCBI command line tools
+  \texttt{datasets} and \texttt{dataformat}~\cite{ole24:exp}.
+
+  We first use the datasets summary argument to retrieve the metadata of
+  our genome assemblies, and ask it to be returned as json format.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  datasets summary genome accession \
+	   --inputfile Sen_accession.txt\
+	   --as-json-lines > sen.json
+#+end_src
+#+begin_src latex
+  We then use dataformat to convert the json into table format. We are
+  particularly interested in the checking the columns regarding the ANI
+  check, assembly and annotation notes. For each genome we check the ANI
+  check was OK, if the annotation failed the completeness check or if
+  there are many frameshifted proteins or missing tRNA genes. Genome
+  assemblies that fail this check are removed from the analysis and will
+  not be downloaded. We save the curated list of accessions in the
+  accessions.txt file.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  dataformat tsv genome --inputfile sen.json \
+	     --fields acc*,*notes,*atypical*,ani-check* |
+      tail -n +2 |
+      grep -v "fail" |
+      grep -v "true" |
+      grep -v " missing"|
+      grep -v "frameshifted"|
+      awk '{print $1}' > accessions.txt
+#+end_src
+#+begin_src latex
+  We download the 2982 remaining genomes with the dehydrated flag.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  datasets download genome accession \
+	   --inputfile accessions.txt\
+	   --dehydrated
+#+end_src
+#+begin_src latex
+  We then unzip the data package and rehydrate the files.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  unzip ncbi_datasets.zip
+  datasets rehydrate --directory .
+#+end_src
+#+begin_src latex
+  We now have all of our data and the last step is to rename our genome
+  labels to something more accessible.
+
+  We make a directory named all that will contain all of our renamed
+  genome files. We then use a bash script that renames our files. It
+  does so by using the previously prepared list that contains the taxon
+  ID of each genome assembly.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  mkdir -p all
+  bash rename.sh
+#+end_src
+#+begin_src latex
+  We have now downloaded our curated set of geomes and are ready to move
+  onto the next step which is the construction of the phloygenetic tree.
+#+end_src

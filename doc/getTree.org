@@ -1,0 +1,45 @@
+#+begin_src latex
+  \chapter{Construct phylogenetic tree}
+
+  To construct the phylogenetic tree we use the program
+  \texttt{phylonium} (Table~\ref{tab:prog}) which outputs a distance
+  matrix. We then use the neighbor-joining algorithm, \texttt{nj} and
+  root the tree at midpoint with \texttt{nj} and \texttt{midpoint},
+  respectively, which are programs from \texttt{biobox}
+  (Table~\ref{tab:prog}).
+
+  The internal nodes of the tree are labelled and clusters are marked
+  with the suffix ``c'' with the programs \texttt{land} and
+  \texttt{clusters} from \texttt{neighbors} (Table~\ref{tab:prog}).
+
+  Note that by default \texttt{phylonium} uses all processors available.
+#+end_src
+#+begin_src sh <<ConstructTree.sh>>=
+  phylonium all/* |
+      nj |
+      midRoot |
+      land |
+      clusters -t > sen.nwk
+#+end_src
+#+begin_export latex
+In my laptop with 8 threads constructing the tree with 2940 complete
+genomes required 13 minutes and 15.3 GB of memory.
+#+end_export
+#+begin_src latex
+  We take a look at our tree (Figure~\ref{fig:sen} which is now ready to
+  be queried. Since the tree is quite large, and we are in a first look
+  interested in looking at its structure we hide the labels from both
+  the internal and the leaf nodes.
+#+end_src
+#+begin_src sh <<ConstructTree.sh>>=
+  land -l -r sen.nwk | plotTree 
+#+end_src
+#+begin_src latex
+
+  \begin{figure}[h]
+    \center
+    \includegraphics[width=0.85\textwidth]{senFig}
+    \caption{Quick view of the \textit{S. enterica} tree composed by 2940 genomes. Labels are hidden.}
+    \label{fig:sen}
+    \end{figure}
+#+end_src

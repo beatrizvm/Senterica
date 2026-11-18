@@ -1,0 +1,183 @@
+#+begin_src latex
+  \chapter{Querying the phylogenetic tree}
+
+  We are interested in querying for two specific \textit{S. enterica}
+  subs enterica serovars: serovar typhimurium and serovar typhi.
+
+  In this chapter we start by identifying the cluster node where these
+  two serovars are located in our global tree, and then search for
+  genomic regions that are present in all of the genome samples in the
+  target node but absent from the others. These marker regions can then
+  be used to identify genetic elements of interest.
+
+  \section{Quantifying the phylogenetic tree}
+
+  Our phylogenetic tree contains 2940 genomes. However, so far we have
+  not look at the composition of our data. We are interested in knowing
+  what are the most common organisms present in the phylogenetic
+  tree. Table~\ref{tab:freq} list those that have more than 100 entries
+  and the percentage of the tree that they occupy. It can be seen that
+  almost one quarter of the tree (23.7\%) is occupied by genomes with
+  incomplete labels: \textit{S. enterica} or \textit{S. enterica}
+  subsp. enterica.
+
+  \begin{table}[h]
+    \center
+    \caption{List of organisms with more than 100 genomes in the
+      phylogenetic tree, and their percentage of the total (2490
+      genomes).}
+    \label{tab:freq}
+    \begin{tabular}{rrrl}
+     \toprule
+      N° &\% & Taxon ID & Name\\
+     \midrule
+    527 & 17.9 & 28901  & \textit{S. enterica} \\
+    267 &  9.0 & 90371  & \textit{S. enterica} subsp. enterica serovar Typhimurium \\
+    192 &  6.5 & 149539 & \textit{S. enterica} subsp. enterica serovar Enteritidis \\
+    184 &  6.3 & 58095  & \textit{S. enterica} subsp. enterica serovar Agona       \\
+    170 &  5.8 & 59201  & \textit{S. enterica} subsp. enterica                     \\
+    168 &  5.7 & 595    & \textit{S. enterica} subsp. enterica Infantis            \\
+    140 &  4.8 & 90370  & \textit{S. enterica} subsp. enterica serovar Typhi       \\
+    108 &  3.7 & 440524 & \textit{S. enterica} subsp. enterica serovar 4,[5],12:i:-\\
+     \bottomrule
+    \end{tabular}
+  \end{table}
+
+  \section{Salmonella enterica subsps enterica serovar Typhimurium}
+
+  The typhimurium serovar (taxon ID 90371) is a direct child of
+  S. enterica subsps enterica (Table~\ref{tab:Sen}). We start by
+  counting the number of genomes associated with this serovar in our
+  phylogenetic tree.
+
+  We start by counting the number of genomes for this serovar in our
+  dataset.
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  ls all/90371_* | wc -l
+#+end_src
+#+begin_src latex
+  To find that we downloaded 267 genomes named as serovar
+  Typhimurium. We query the tree with \texttt{fintac} to identify the
+  target clade where our genomes are. We use the hierarchical matching,
+  to also include taxonomic children in our query. Additionally, since
+  we know that there are genomes with no serovar information given we
+  use the -u flag, for unknown, to mark the genomes labelled as either
+  \textit{S.enterica} or \textit{S.enterica} subsp. enterica (See
+  Table~\ref{tab:Sen} for their taxon-IDs).
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  fintac -D temp_2026_Nov_02.db -u "28901|59201" \
+	 -t 90371 sen.nwk
+#+end_src
+#+begin_src latex
+  We obtain node 2337c, as a cluster as the target node where the
+  highest split score, 91.68\% is obtained (Figure~\ref{fig:finTm}). The
+  split score reflects how perfect the division between targets and
+  neighbors (non-targets) are. A perfect score of 100\% means they are
+  completely distinct from each other. In this case, we note that 173
+  genomes, labelled as something else, are included in the selected
+  node.
+
+  \begin{figure}[h]
+  \begin{verbatim}
+    #Clade Targets Neighbors Unknowns Split (%) Parent Dist(Parent)
+    2337c  295     173       136      91.68     2298c  0.00109
+  \end{verbatim}
+
+  \caption{Output of fintac for serovar Typhimurium}
+  \label{fig:finTm}
+  \end{figure}
+
+  We note that the node is also a cluster, which means the distance to
+  its parent is longer than the average distance to its leaves. See the
+  \texttt{neighbors} package documentation for a more precise
+  description of the clusters algorithm.
+
+  We visualize the selected node, rooted on its parent node 2298c
+  (Figure~\ref{fig:typhimurium}).
+#+end_src
+#+begin_src sh <<typhimurium.sh>>= 
+  pickle -t 2298c sen.nwk | plotTree
+#+end_src
+#+begin_src latex
+
+  \begin{figure}[h]
+    \center
+    \includegraphics[width=0.6\textwidth]{typhimurium1Fig}
+    \caption{Selected target node for serovar typhimurium and its
+      closest neighbors.}
+    \label{fig:typhimurium}
+  \end{figure}
+
+  We then search for marker regions that are shared across every genome
+  in the target clade.
+
+  First we make the target and neighbor directories where we will place
+  our genomes of interest.
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  mkdir targets neighbors
+#+end_src
+#+begin_src latex
+  We then populate these directories.  For that we query our tree, and
+  for every leaf hanging on the selected node we copy that to the
+  respective folder.
+
+  We start with the target genomes. We list all the genomes present in
+  the selected node, and for each genome we create a link into our
+  target directory. The program \texttt{fur} expects sequences to have a
+  \.fasta sequence, which we also append.
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+  pickle 2337c |
+      grep -v '#' |
+      while read line;
+      do
+	  ln -s $(pwd)/all/${line} $(pwd)/targets/${line}.fasta
+      done
+#+end_src
+#+begin_src latex
+
+  Then we construct the fur database.
+
+  we search the tree for it, setting both the species and the subspecies
+  rank as unknowns, we land on cluster 2337c, whose parental node is
+  2298c. This node has a split score of 91.68\%.
+
+  From this we extract the targets and neighbors, where we obtain no
+  marker regions. Alternatively, when using megablast a total of 7
+  regions, 778bp, could be found.
+
+  We look deeper into the tree. The selected node contains two child
+  cluster nodes: 2338c and 2354c.
+
+  The 2338c one contains 17 genomes. 11 Typhimurium, 5 subs. enterica
+  and 1 s. enterica genomes. This node has a split score of 86.35\%,
+  which is much lower than the initial cluster node.
+
+  The other child node, 2354c contains 587 genomes, 242 of which are
+  typhimurium. This node has a split score of 91.19\%, which is slightly
+  lower than the previous option. If we use this node, however, as our
+  target node then we do obtain 3 marker regions for a total of 564 bps
+  (3Ns).
+
+
+  \section{Salmonella enterica subsps enterica serovar Typhi}
+
+  This serovar has the taxID 90370 and is also a direct child of
+  S. enterica subsps. enterica.
+
+  There are 140 genomes with this taxon. We search the tree for a
+  cluster, setting both the species and subspecies as unknown, and land
+  on node 806c, parental node 805c. This node has a split score of
+  99.82\%.
+
+  From this we extract the set of targets and neighbors to end with 69
+  potential marker regions for a total of 85637 bp (minus 9389N).
+#+end_src
+#+begin_src sh <<typhimurium.sh>>=
+
+#+end_src
+#+begin_src latex
+#+end_src

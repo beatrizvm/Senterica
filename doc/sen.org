@@ -1,0 +1,274 @@
+#+begin_src latex
+  \chapter{Introduction}
+
+  Following a presentation on ``Classifying E.coli genomes at the
+  species level'' on the 22nd October 2026, and a follow-up meeting on
+  the 23rd October, here I describe an extension of this work to some
+  \textit{Salmonella enterica} serovars, with the aim of identifying
+  marker regions that can be posteriorly used to search for specific
+  genetic elements. Here we focus on serovar Typhymurium and Typhi but
+  the analysis could be expanded to include other serovars or strains
+  of interest.
+
+  First we start by looking at the available data and downloading
+  it. Then we construct a phylogenetic tree which we query to search
+  for serovar Typhimurium and Typhi. Finally, we search for marker
+  regions that distinguish these two serovars from all others.
+
+  \section{Neighbors package}\label{sec:neidb}
+
+  This report makes extensive use of the neighbors package available at
+  \url{https://github.com/evolBioInf/neighbors}~\cite{vie24:mar}. This
+  package consists of a set of 15 programs developed to query the NCBI
+  taxonomy and genomy database, as well to query and navigate
+  phylogenetic trees, in newick format.
+
+  Together with the neighbors programs we also provide a neighbors
+  server that is daily updated. The programs that query the NCBI
+  database can remotely connect to this server ensuring that we are
+  using the latest version of the databases. For reproducibility
+  purposes we freeze a copy once per month of the current
+  database. However, these are only stored temporarily for half an
+  year. If necessary, however, the database can also be downloaded
+  locally.
+
+  The list of available databases can be found here:
+  \url{https://neighbors.evolbio.mpg.de/databases/}.
+
+
+  To download a copy of the database for November 2026 we can use the
+  following command.
+#+end_src
+#+begin_src sh <<GetDb.sh>>=
+  wget https://neighbors.evolbio.mpg.de/databases/temp_2026_Nov_02.db
+#+end_src
+#+begin_src latex
+  This will download a 1.4G file which can be queried locally. We test
+  it out by searching for the taxon ID attributed to Humans.
+#+end_src
+#+begin_src sh <<GetDb.sh>>=
+  taxi "homo sapiens" temp_2026_Nov_02.db
+#+end_src
+#+begin_src latex
+  This should gives us something like Table~\ref{tab:HS}.
+
+  \begin{table}[h]
+    \center
+    \caption{First three lines of the output from the taxi command for ``homo sapiens''}
+    \label{tab:HS}
+    \begin{tabular}{rcl}
+      \toprule
+      \# ID     & Parent &  Name \\
+      \midrule
+    9606   & 9605 & Homo sapiens\\
+    63221  & 9606 & Homo sapiens neanderthalensis\\
+    741158 & 9606 & Homo sapiens subsp. 'Denisova'\\
+    \multicolumn{3}{c}{\vdots}\\
+    \bottomrule
+    \end{tabular}
+  \end{table}
+
+#+end_src
+#+begin_src latex
+  \chapter{Getting the data}
+
+  In a first part, we start by looking at the genomes available for
+  \textit{Salmonella enterica}. We want to know how many are available
+  and their quality. Only afterwards can we download the data and start
+  our search for unique regions.
+
+  To avoid downloading the database from November 2026, we query it
+  remotely but remember that if you want to reproduce this documentation
+  in the future it might be wise to download a copy of it as mentioned
+  in Section~\ref{sec:neidb}.
+
+  We start by obtaining the taxon ID associated with \textit{Salmonella
+    enterica}. To avoid printing all occurrences of the string we crop
+  it to the first 10 entries.
+
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  taxi -D 2026_Nov_02.db "Salmonella enterica" | head
+#+end_src
+#+begin_src latex
+  Table~\ref{tab:Sen} shows the taxon ID, and parent taxon ID, for the
+  first 10 occurrences of the name \textit{Salmonella enterica}. There
+  we see that \textit{Salmonella enterica} has the taxon-ID 28901, and
+  its the direct parent of \textit{Salmonella enterica} subsp. enterica
+  (taxon ID 59201]. We also see that the two serovars we are interested
+    in \textit{Typhimurium} and \textit{Typhi} have the taxon-IDs 90371
+    and 90370, respectively.
+
+  \begin{table}[h]
+    \center
+    \caption{Taxon and Parent ID for the first 10 entries of the name \textit{Salmonella enterica}.}
+    \label{tab:Sen}
+    \begin{tabular}{rrl}
+      \toprule
+      \# ID & Parent & Name \\
+      \midrule
+    28901  & 590   & Salmonella enterica \\
+    59201  & 28901 & Salmonella enterica subsp. enterica\\
+    149539 & 59201 & Salmonella enterica subsp. enterica serovar Enteritidis\\
+    90371  & 59201 & Salmonella enterica subsp. enterica serovar Typhimurium\\
+    595    & 59201 & Salmonella enterica subsp. enterica serovar Infantis\\
+    192955 & 59201 & Salmonella enterica subsp. enterica serovar Kentucky\\
+    90370  & 59201 & Salmonella enterica subsp. enterica serovar Typhi\\
+    108619 & 59201 & Salmonella enterica subsp. enterica serovar Newport\\
+    115981 & 59201 & Salmonella enterica subsp. enterica serovar Montevideo\\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+  We can then quantify the number of genomes available for
+  \textit{S.enterica} . First we list all existing genomes, and then
+  restrict this to those that are complete.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  neighbors -l -o -D 2026_Nov_02.db -g -t 28901 |
+      wc -l
+  neighbors -l -L complete -o -D 2026_Nov_02.db -g -t 28901|
+      wc -l
+#+end_src
+#+begin_export latex
+We get that there are 643,057 \textit{S.enterica} genomes but only
+0.5\% of them (3,297) are complete.
+#+end_export
+#+begin_src latex
+  In a first trial we are only interested in the high-quality genomes so
+  those are the ones we focus on. We start by saving a list of their
+  genome accessions. We query the database with neighbors and the
+  process it with awk. We want to save two versions of this file. One
+  that contains both the genome accessions and the taxon IDs, and a
+  second version that contains only the genome accessions. To avoid
+  repeating a call to the neighbors program we make use of the
+  \texttt{tee} command. This will save an intermediate file called
+  taxID\_accessions and forward it to another awk command from which we
+  extract only the genome accessions and save the resulting list into
+  the Sen\_accessions.txt file.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  neighbors -l -L complete -o -D 2026_Nov_02.db -g -t 28901|
+      awk 'NR>1{print $2 $3}' |
+      tee TaxID_accessions.txt |
+      awk '{print $1}' > Sen_accessions.txt
+#+end_src
+#+begin_src latex
+  Before downloading the genome accessions we need to check their
+  metadata. This allows us to filter out potentially problematic
+  annotations of assemblies. To do so we use the NCBI command line tools
+  \texttt{datasets} and \texttt{dataformat}~\cite{ole24:exp}.
+
+  We first use the datasets summary argument to retrieve the metadata of
+  our genome assemblies, and ask it to be returned as json format.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  datasets summary genome accession \
+	   --inputfile Sen_accession.txt\
+	   --as-json-lines > sen.json
+#+end_src
+#+begin_src latex
+  We then use dataformat to convert the json into table format. We are
+  particularly interested in the checking the columns regarding the ANI
+  check, assembly and annotation notes. For each genome we check the ANI
+  check was OK, if the annotation failed the completeness check or if
+  there are many frameshifted proteins or missing tRNA genes. Genome
+  assemblies that fail this check are removed from the analysis and will
+  not be downloaded. We save the curated list of accessions in the
+  accessions.txt file.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  dataformat tsv genome --inputfile sen.json \
+	     --fields acc*,*notes,*atypical*,ani-check* |
+      tail -n +2 |
+      grep -v "fail" |
+      grep -v "true" |
+      grep -v " missing"|
+      grep -v "frameshifted"|
+      awk '{print $1}' > accessions.txt
+#+end_src
+#+begin_src latex
+  We download the 2982 remaining genomes with the dehydrated flag.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  datasets download genome accession \
+	   --inputfile accessions.txt\
+	   --dehydrated
+#+end_src
+#+begin_src latex
+  We then unzip the data package and rehydrate the files.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  unzip ncbi_datasets.zip
+  datasets rehydrate --directory .
+#+end_src
+#+begin_src latex
+  We now have all of our data and the last step is to rename our genome
+  labels to something more accessible.
+
+  We make a directory named all that will contain all of our renamed
+  genome files. We then use a bash script that renames our files. It
+  does so by using the previously prepared list that contains the taxon
+  ID of each genome assembly.
+#+end_src
+#+begin_src sh <<QueryNCBI.sh>>=
+  mkdir -p all
+  bash rename.sh
+#+end_src
+#+begin_src latex
+  We have now downloaded our curated set of geomes and are ready to move
+  onto the next step which is the construction of the phloygenetic tree.
+
+  \chapter{Construct phylogenetic tree}
+
+  Construct the tree here
+#+end_src
+#+begin_src latex
+  \chapter{Querying the phylogenetic tree}
+  Salmonella enterica subsp enterica contains
+  several types of serovares. Here we take a look at some of them to try
+  and find some marker regions. The species Salmonella enterica (TaxID
+  28901) has several subspecies. One of which is the S. enterica
+  subsp. enterica (TaxID 59201).
+
+  \section{Salmonella enterica subsps enterica serovar Typhimurium}
+
+  This serovar has the taxID 90371, and is a direct child of S. enterica
+  subsps enterica.
+
+  There are 267 genomes with this taxonID. If we search the tree for it,
+  setting both the species and the subspecies rank as unknowns, we land
+  on cluster 2337c, whose parental node is 2298c. This node has a split
+  score of 91.68\%.
+
+  From this we extract the targets and neighbors, where we obtain no
+  marker regions. Alternatively, when using megablast a total of 7
+  regions, 778bp, could be found.
+
+  We look deeper into the tree. The selected node contains two child
+  cluster nodes: 2338c and 2354c.
+
+  The 2338c one contains 17 genomes. 11 Typhimurium, 5 subs. enterica
+  and 1 s. enterica genomes. This node has a split score of 86.35\%,
+  which is much lower than the initial cluster node.
+
+  The other child node, 2354c contains 587 genomes, 242 of which are
+  typhimurium. This node has a split score of 91.19\%, which is slightly
+  lower than the previous option. If we use this node, however, as our
+  target node then we do obtain 3 marker regions for a total of 564 bps
+  (3Ns).
+
+
+  \section{Salmonella enterica subsps enterica serovar Typhi}
+
+  This serovar has the taxID 90370 and is also a direct child of
+  S. enterica subsps. enterica.
+
+  There are 140 genomes with this taxon. We search the tree for a
+  cluster, setting both the species and subspecies as unknown, and land
+  on node 806c, parental node 805c. This node has a split score of
+  99.82\%.
+
+  From this we extract the set of targets and neighbors to end with 69
+  potential marker regions for a total of 85637 bp (minus 9389N).
+#+end_src
