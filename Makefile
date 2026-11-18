@@ -1,6 +1,7 @@
 all:
 	make -C doc doc
 	make -C doc scripts
+	make -C Tutorial scripts
 
 data:
 	make -C Tutorial data
