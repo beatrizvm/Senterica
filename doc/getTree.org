@@ -14,7 +14,7 @@
 
   Note that by default \texttt{phylonium} uses all processors available.
 #+end_src
-#+begin_src sh <<ConstructTree.sh>>=
+#+begin_src sh <<constructTree.sh>>=
   phylonium all/* |
       nj |
       midRoot |
@@ -31,7 +31,7 @@ To construct the tree, with 8 threads, it required 19 minutes and
   interested in looking at its structure we hide the labels from both
   the internal and the leaf nodes.
 #+end_src
-#+begin_src sh <<ConstructTree.sh>>=
+#+begin_src sh <<constructTree.sh>>=
   land -l -r sen.nwk | plotTree 
 #+end_src
 #+begin_src latex
@@ -41,4 +41,21 @@ To construct the tree, with 8 threads, it required 19 minutes and
     \caption{Quick view of the \textit{S. enterica} tree composed by 2946 genomes. Labels are hidden.}
     \label{fig:sen}
     \end{figure}
+#+end_src
+#+begin_src latex
+  \section{Renaming tree leaves}
+
+  Our phylogenetic tree is ready to be queried, but before that it
+  requires readable leaf names. We want the names in our tree to have
+  the following format : $<$taxID$>\_<$Accesssion$>$. This way we can
+  query the tree using taxa-ID.
+
+  For this we need a two column file that lists on one column the
+  current name of the tree, the file name, and on the other column the
+  new name we want to have.
+
+  First we list the current names.
+#+end_src
+#+begin_src sh <<rename.sh>>=
+
 #+end_src

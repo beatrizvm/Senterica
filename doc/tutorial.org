@@ -1,0 +1,6 @@
+#+begin_src latex
+  \chapter{Tutorial}
+  To be written
+  How to run the scripts and in which order
+  Expects user to be in Tutorial directory.
+#+end_src
