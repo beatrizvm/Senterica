@@ -3,9 +3,11 @@ all:
 	make -C doc scripts
 	make -C Tutorial scripts
 
+scripts:
+	make -C doc scripts
 data:
 	make -C Tutorial data
 
 clean:
 	make -C doc clean
-	rm -f Scripts/Get* Scripts/Construct* Scripts/Query*
+	rm -f Scripts/*

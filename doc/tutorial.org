@@ -1,6 +1,66 @@
 #+begin_src latex
   \chapter{Tutorial}
-  To be written
-  How to run the scripts and in which order
-  Expects user to be in Tutorial directory.
+  This analysis is run from within the Tutorial directory. Standing at
+  the root of the repository we start by running make to compile the
+  scripts, if you haven't done so already.
+#+end_src
+#+begin_src sh <<>>=
+make scripts
+#+end_src
+#+begin_src latex
+  We then move inside the tutorial directory and copy all of our scripts
+  there.
+#+end_src
+#+begin_src sh <<>>=
+  cd Tutorial
+  cp ../Scripts/* .
+#+end_src
+#+begin_src latex
+  The described scripts can then be run in order. We start by
+  downloading the frozen neidb database and the associated data
+  generated from this report.
+#+end_src
+#+begin_src sh <<tutorial.sh>>=
+  echo "Downloading and unzipping the neighbors database"
+  bash getNeidb.sh
+#+end_src
+#+begin_src latex
+  You should now have a working copy of the neighbors database and
+  should have gotten a small table describing the ``Homo sapiens''
+  entries present in the NCBI database.  We move on with querying the
+  NCBI database for \textit{S. enterica} genomes, and curate them so
+  that we only download genome that have no assembly or annotations
+  problems.
+#+end_src
+#+begin_src sh <<tutorial.sh>>= 
+  echo "Query NCBI database"
+  bash queryNCBI.sh
+#+end_src
+#+begin_src latex
+  The next step is the constructing of the phylogenetic tree. This step
+  is the longest and can take aproximately 20 minutes and 15 GB of
+  memory.
+
+  The data directory downloaded in the first step contains a ready made
+  and relabelled tree if you do not wish to run this step.
+#+end_src
+#+begin_src sh <<tutorial.sh>>=
+  echo "Constructing the phylogenetic tree"
+  bash constructTree.sh
+#+end_src
+#+begin_src latex
+  We are finally ready to query the phylogenetic tree. We first query
+  the tree to place the serovar typhimurium into phylogenetic context,
+  with the aim of searching for marker regions.
+#+end_src
+#+begin_src sh <<tutorial.sh>>=
+  echo "Querying for serovar Typhimurium"
+  bash typhimurium.sh
+#+end_src
+#+begin_src latex
+  We then search for marker regions for serovar typhi.
+#+end_src
+#+begin_src sh <<tutorial.sh>>=
+  echo "Querying for Typhi"
+  bash typhi.sh
 #+end_src

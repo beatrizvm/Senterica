@@ -49,7 +49,7 @@
   it to the first 10 entries.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
-  taxi "Salmonella enterica" 2026_Nov_02.db |
+  taxi "Salmonella enterica" neidb |
       head
 #+end_src
 #+begin_src latex
@@ -87,9 +87,9 @@
   restrict this to those that are complete.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
-  neighbors -l -o -g -t 28901 2026_Nov_02.db|
+  neighbors -l -o -g -t 28901 neidb|
       wc -l
-  neighbors -l -L complete -o -g -t 28901 2026_Nov_02.db|
+  neighbors -l -L complete -o -g -t 28901 neidb|
       wc -l
 #+end_src
 #+begin_export latex
@@ -110,7 +110,7 @@ We get that there are 639,857 \textit{S.enterica} genomes but only
   the Sen\_accessions.txt file.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
-  neighbors -l -L complete -o -g -t 28901 2026_Nov_02.db|
+  neighbors -l -L complete -o -g -t 28901 neidb|
       awk 'NR>1{print $2, $3}' |
       tee TaxID_accessions.txt |
       awk '{print $1}' > Sen_accessions.txt
@@ -170,7 +170,7 @@ We get that there are 639,857 \textit{S.enterica} genomes but only
   We then unzip the data package and rehydrate the files.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
-  unzip ncbi_datasets.zip
+  unzip ncbi_dataset.zip
   datasets rehydrate --directory .
 #+end_src
 #+begin_src latex

@@ -19,7 +19,7 @@
       nj |
       midRoot |
       land |
-      clusters -t > sen.nwk
+      clusters -t > sen_original.nwk
 #+end_src
 #+begin_export latex
 To construct the tree, with 8 threads, it required 19 minutes and
@@ -32,7 +32,8 @@ To construct the tree, with 8 threads, it required 19 minutes and
   the internal and the leaf nodes.
 #+end_src
 #+begin_src sh <<constructTree.sh>>=
-  land -l -r sen.nwk | plotTree 
+  land -l -r sen_original.nwk |
+      plotTree &
 #+end_src
 #+begin_src latex
   \begin{figure}[h]
@@ -54,8 +55,30 @@ To construct the tree, with 8 threads, it required 19 minutes and
   current name of the tree, the file name, and on the other column the
   new name we want to have.
 
-  First we list the current names.
+  First we list the current names, sort them so they can merged
+  correctly and construct the sorting key which is just the genome
+  accession.
 #+end_src
-#+begin_src sh <<rename.sh>>=
-
+#+begin_src sh <<constructTree.sh>>=
+  pickle 1 sen_original.nwk |
+      grep -v '#' |
+      sort |
+      awk -F '_' '{print $1"_"$2,$0}' > names.txt
+#+end_src
+#+begin_src latex
+  We want to associate the files names with the accessions and their
+  respective taxon IDs. To do so we merge the names file with the
+  TaxID\_accessions.txt file that contains this information. Beware that
+  the TaxID\_accessions file is still unsorted. After merging we print
+  the old and the new name.
+#+end_src
+#+begin_src sh <<constructTree.sh>>=
+  join -j 1 names.txt <(sort TaxID_accessions.txt) |
+      awk '{print $2,$3"_"$1}' > new_names.txt
+#+end_src
+#+begin_src latex
+We rename the phylogenetic tree.
+#+end_src
+#+begin_src sh <<constructTree.sh>>=
+  reno new_names.txt sen_original.nwk > sen.nwk
 #+end_src

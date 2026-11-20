@@ -69,7 +69,7 @@
   Table~\ref{tab:Sen} for their taxon-IDs).
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
-  fintac -H 2026_Nov_02.db\
+  fintac -H neidb\
 	 -u "28901|59201" \
 	 -t 90371 sen.nwk
 #+end_src
@@ -198,77 +198,6 @@ target node.
   \end{figure}
 #+end_src
 #+begin_src latex
-  \subsection{Narrowing the target clade}
-  Another alternative, is to narrow our scope of target
-  genomes. Refering back to Figure~\ref{fig:typhimurium} we see that the
-  target node can be further split. The selected node, 2342c, contains
-  two child cluster nodes: 2343c and 2359c.
-#+end_src
-#+begin_src sh <<typhimurium.sh>>=
-  climt -d 1 2342c sen.nwk
-#+end_src
-#+begin_src latex
-  The 2343c one contains 17 genomes. 11 Typhimurium, 5 subs. enterica
-  and 1 s. enterica genomes. This node has a split score of 86.69\%,
-  which is much lower than the initial cluster node. The high number of
-  genomes labelled as belonging to serovar typhimurium in this clade is
-  what lead it to its inclusion in the previous target clade.
-
-  The other child node however, 2354c contains 587 genomes, 243 of which
-  are typhimurium. This node has a split score of 91.20\%, which is
-  higher than the other child node. We focus on this child node and try
-  to use it to search for marker regions.
-
-  For this we need to construct a new subset of targets and neighbors
-  that can be used in our \texttt{fur} analysis.
-#+end_src
-#+begin_src sh <<typhimurium.sh>>=
-  mkdir -p typhimurium/targets2 typhimurium/neighbors2
-#+end_src
-#+begin_src latex
-  We link the new narrower set of target genomes.
-#+end_src
-#+begin_src sh <<typhimurium.sh>>=
-  pickle 2359c sen.nwk |
-      grep -v '#' |
-      while read line;
-      do
-	  ln -sf $(pwd)/all/${line} \
-	     $(pwd)/typhimurium/targets2/${line}.fasta
-      done
-#+end_src
-#+begin_src latex
-  And the expanded set of neighbors.
-#+end_src
-#+begin_src sh <<typhimurium.sh>>=
-  pickle -t 2303c sen.nwk |
-      pickle -c 2359c |
-      grep -v '#' |
-      while read line;
-      do
-	  ln -sf $(pwd)/all/${line} \
-	     $(pwd)/typhimurium/neighbors2/${line}.fasta
-      done
-#+end_src
-#+begin_src latex
-  We construct a new fur database.
-#+end_src
-#+begin_src sh <<typhimurium.sh>>=
-  makeFurDb -t typhimurium/targets2 \
-	    -n typhimurium/neighbors2 \
-	    -d typhimurium/typhimurium2.db\
-	    -o
-#+end_src
-#+begin_src latex
-  And we finally search for marker regions.  If we use this node,
-  however, as our target node then we do obtain 3 marker regions for a
-  total of 564 bps (3Ns).
-#+end_src
-#+begin_src sh <<typhimurium.sh>>=
-  fur -d typhimurium/typhimurium2.db |
-      cleanSeq > markers.fasta
-#+end_src
-#+begin_src latex
   \section{Salmonella enterica subsps enterica serovar Typhi}
   The serovary Typhi, taxonID 90370, is also a direct child of
   S. enterica subsps. enterica as seen in Table~\ref{tab:freq}.
@@ -285,7 +214,7 @@ target node.
   to find where these genomes are localized in our tree.
 #+end_src
 #+begin_src sh <<typhi.sh>>=
-  fintac -H 2026_Nov_02.db\
+  fintac -H neidb\
 	 -u "28901|59201"\
 	 -t 90370 sen.nwk
 #+end_src
