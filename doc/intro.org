@@ -24,7 +24,7 @@
   their versions, required for running the scripts we construct. As
   described in the README file, a convenient method for installing all
   dependencies, albeit their latest versions, is to run the script
-  \ty{setup.sh}
+  \texttt{setup.sh}
 
   \begin{table}[h]
     \center
@@ -63,7 +63,7 @@
   remotely. The default remote database changes rapidly and is updated
   daily. To make analyses reproducible, we provide time-stamped
   snapshots of the database, which can be with the neighbors program
-  \ty{listNeiDbs}. There are currently seven databases,
+  \texttt{listNeiDbs}. There are currently seven databases,
   \begin{verbatim}
   #Nr  Name
   1    2026_Aug_01.db
@@ -76,6 +76,6 @@
   \end{verbatim}
   All databases in the list can be downloaded from
   \begin{center}
-    \ty{neighbors.evolbio.mpg.de/databases}
+    \texttt{neighbors.evolbio.mpg.de/databases}
   \end{center}
 #+end_src

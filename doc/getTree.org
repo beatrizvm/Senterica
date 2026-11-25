@@ -59,7 +59,7 @@
 
   First, we list the current names, sort them so they can in a moment be
   joined to the table of taxon-IDs and genome accessions in
-  TaxID\ accessions.txt, and construct the join key, which is just the
+  TaxID\_accessions.txt, and construct the join key, which is just the
   genome accession.
 #+end_src
 #+begin_src sh <<constructTree.sh>>=
