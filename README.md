@@ -6,7 +6,7 @@ typhimurium and typhi.
 
 ## Setup System
 
-If you are on a Ubuntu system like Ubuntu on [WSL]() under MS-Windows
+If you are on a Ubuntu system like Ubuntu on [WSL](https://learn.microsoft.com/en-us/windows/wsl/) under MS-Windows
 you can clone the repository.
 
 ```
@@ -19,6 +19,8 @@ Change into it and set up the system.
 cd Senterica
 bash setup.sh
 ```
+
+The setup has been developed on the minimal Ubuntu Docker system [mix](https://hub.docker.com/r/haubold/mix).
 
 ## Scripts and Documentation
 Having setup the system, compile the documentation and scripts with
