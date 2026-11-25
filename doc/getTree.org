@@ -1,12 +1,10 @@
 #+begin_src latex
   \chapter{Construct phylogenetic tree}
 
-  To construct the phylogenetic tree we use the program
-  \texttt{phylonium} (Table~\ref{tab:prog}) which outputs a distance
-  matrix. We then use the neighbor-joining algorithm, \texttt{nj} and
-  root the tree at midpoint with \texttt{nj} and \texttt{midpoint},
-  respectively, which are programs from \texttt{biobox}
-  (Table~\ref{tab:prog}).
+  To construct the phylogenetic tree, we use the program
+  \texttt{phylonium} (Table~\ref{tab:prog}) which calculates a distance
+  matrix. We convert that to a phylogeny with \texttt{nj} and root the
+  phylogeny at its midpoint with \texttt{midpoint}.
 
   The internal nodes of the tree are labelled and clusters are marked
   with the suffix ``c'' with the programs \texttt{land} and
@@ -21,15 +19,10 @@
       land |
       clusters -t > sen_original.nwk
 #+end_src
-#+begin_export latex
-To construct the tree, with 8 threads, it required 19 minutes and
-15.14 GB of memory. This can run in a laptop.
-#+end_export
 #+begin_src latex
-  We take a look at our tree (Figure~\ref{fig:sen} which is now ready to
-  be queried. Since the tree is quite large, and we are in a first look
-  interested in looking at its structure we hide the labels from both
-  the internal and the leaf nodes.
+  When run with 8 threads, \texttt{phylonium} required 19 minutes and
+  15.14 GB of memory. This can run in a laptop. Since it is quite large,
+  we strip all of its node labels to get Figure~\ref{fig:sen}.
 #+end_src
 #+begin_src sh <<constructTree.sh>>=
   land -l -r sen_original.nwk |
@@ -39,25 +32,35 @@ To construct the tree, with 8 threads, it required 19 minutes and
   \begin{figure}[h]
     \center
     \includegraphics[width=0.85\textwidth]{senFig}
-    \caption{Quick view of the \textit{S. enterica} tree composed by 2946 genomes. Labels are hidden.}
+    \caption{The \textit{S. enterica} tree of 2,946 complete genome
+      sequences. Node labels are hidden.}
     \label{fig:sen}
     \end{figure}
 #+end_src
 #+begin_src latex
   \section{Renaming tree leaves}
+  Our aim is to extract monophyletic sets of target genomes from the
+  phylogeny we just computed. For this we need leaf labels containing
+  both the taxon-ID and the genome accession, for example on the pattern
+  $<$taxID$>\_<$Accesssion$>$. However, our current leaf labels are just
+  the names of the files we downloaded with \texttt{datasets}. For
+  example, one of these files is called
+  \begin{center}
+    \texttt{GCA\_006112595.2\_ASM611259v2\_genomic.fna}
+  \end{center}
+  This genome belongs to the taxon \emph{S. enterica} with taxon-ID
+  28901, so we would like to rename the corresponding leaf
+  \begin{center}
+    \texttt{28901\_GCA\_006112595.2}
+  \end{center}
+  To rename all leaves in our phylogeny, we need a two column file that
+  lists in one column the current name of the tree, the file name, and
+  in the other column the new name we want to have.
 
-  Our phylogenetic tree is ready to be queried, but before that it
-  requires readable leaf names. We want the names in our tree to have
-  the following format : $<$taxID$>\_<$Accesssion$>$. This way we can
-  query the tree using taxa-ID.
-
-  For this we need a two column file that lists on one column the
-  current name of the tree, the file name, and on the other column the
-  new name we want to have.
-
-  First we list the current names, sort them so they can merged
-  correctly and construct the sorting key which is just the genome
-  accession.
+  First, we list the current names, sort them so they can in a moment be
+  joined to the table of taxon-IDs and genome accessions in
+  TaxID\ accessions.txt, and construct the join key, which is just the
+  genome accession.
 #+end_src
 #+begin_src sh <<constructTree.sh>>=
   pickle 1 sen_original.nwk |
@@ -66,18 +69,18 @@ To construct the tree, with 8 threads, it required 19 minutes and
       awk -F '_' '{print $1"_"$2,$0}' > names.txt
 #+end_src
 #+begin_src latex
-  We want to associate the files names with the accessions and their
-  respective taxon IDs. To do so we merge the names file with the
-  TaxID\_accessions.txt file that contains this information. Beware that
-  the TaxID\_accessions file is still unsorted. After merging we print
-  the old and the new name.
+  To associate the files names with the accessions and their respective
+  taxon-IDs, we join the names file with the TaxID\_accessions.txt file
+  that contains this information. Beware that the TaxID\_accessions.txt
+  file is still unsorted. After joining, we print the old and the new
+  name.
 #+end_src
 #+begin_src sh <<constructTree.sh>>=
   join -j 1 names.txt <(sort TaxID_accessions.txt) |
       awk '{print $2,$3"_"$1}' > new_names.txt
 #+end_src
 #+begin_src latex
-We rename the phylogenetic tree.
+  We rename all leaves in our phylogenetic tree.
 #+end_src
 #+begin_src sh <<constructTree.sh>>=
   reno new_names.txt sen_original.nwk > sen.nwk
