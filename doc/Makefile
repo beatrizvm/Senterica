@@ -26,7 +26,7 @@ scripts: intro.org getData.org getTree.org
 	bash org2nw queryTree.org | notangle -Rtyphimurium.sh > typhimurium.sh
 	bash org2nw queryTree.org | notangle -Rtyphi.sh > typhi.sh
 	bash org2nw tutorial.org | notangle -Rtutorial.sh > tutorial.sh
-	if [[ ! -d ../Scripts/ ]]; then \
+	if [ ! -d ../Scripts/ ]; then \
 		mkdir ../Scripts; \
 	fi
 	mv ../setup.sh ../Scripts
