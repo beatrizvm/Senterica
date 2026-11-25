@@ -11,6 +11,9 @@
 *.fls
 *.*latexmk
 *.sh
+!setup.sh
 *.xml
 *.bcf
 *.blg
+Scripts
+Tutorial/data*
