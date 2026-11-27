@@ -10,4 +10,5 @@ data:
 
 clean:
 	make -C doc clean
+	make -C Tutorial clean
 	rm -f Scripts/*

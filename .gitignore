@@ -14,3 +14,6 @@
 *.xml
 *.bcf
 *.blg
+*.txt
+*.nwk
+*.json
