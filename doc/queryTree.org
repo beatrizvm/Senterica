@@ -4,28 +4,29 @@
   We are interested in querying for two specific \textit{S. enterica}
   subs enterica serovars: serovar typhimurium and serovar typhi.
 
-  In this chapter we start by identifying the cluster node where these
-  two serovars are located in our global tree, and then search for
-  genomic regions that are present in all of the genome samples in the
-  target node but absent from the others. These marker regions can then
-  be used to identify genetic elements of interest.
+  In this chapter we start by identifying the target nodes of these two
+  serovars in our species tree, and then search for genomic regions that
+  are present in all of the genomes in the target node but absent from
+  the others. These potential marker regions can then be used to
+  identify genetic elements of interest.
 
   \section{Quantifying the phylogenetic tree}
 
-  Our phylogenetic tree contains 2946 genomes. However, so far we have
-  not look at the composition of our data. We are interested in knowing
-  what are the most common organisms present in the phylogenetic
-  tree. Table~\ref{tab:freq} list those that have more than 100 entries
+  Our phylogenetic tree contains 2,946 genomes and we would like to know
+  how these are distributed among taxa. However, so far we have not look
+  at the composition of our data. We are interested in knowing what are
+  the most common organisms present in the phylogenetic
+  tree. Table~\ref{tab:freq} list the taxa with more than 100 genomes
   and the percentage of the tree that they occupy. It can be seen that
-  almost one quarter of the tree (23.7\%) is occupied by genomes with
-  incomplete labels: \textit{S. enterica} or \textit{S. enterica}
+  almost one quarter of the tree (23.7\%) is occupied by genomes without
+  a serovar designation: \textit{S. enterica} or \textit{S. enterica}
   subsp. enterica.
 
   \begin{table}[h]
     \center
-    \caption{List of organisms with more than 100 genomes in the
-      phylogenetic tree, and their percentage of the total (2490
-      genomes).}
+    \caption{List of taxa with more than 100 genomes in the species tree
+      of \textit{S. enterica}, and their percentage of the total 2,490
+      genomes.}
     \label{tab:freq}
     \begin{tabular}{rrrl}
      \toprule

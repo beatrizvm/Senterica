@@ -1,3 +1,4 @@
+*~
 *.tex
 !doc/doc.tex
 *.pdf
@@ -11,9 +12,12 @@
 *.fls
 *.*latexmk
 *.sh
+!setup.sh
 *.xml
 *.bcf
 *.blg
 *.txt
 *.nwk
 *.json
+Scripts/
+Tutorial/data*

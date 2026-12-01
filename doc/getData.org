@@ -1,12 +1,8 @@
 #+begin_src latex
   \chapter{Getting the data}
-  \section{Downloading the neighbors database}
+  \section{Downloading the auxiliary data}
 
-  The first step is to download the neighbors database that was frozen
-  on 2nd November 2026. This database was previously downloaded and is
-  hosted in a cloud-storage service for easy access. We download it and
-  unzip it. Since its a relatively large file it is zipped using the
-  bzip2 algorithm. We use the tar command to unzip it.
+  We download our auxiliary data and use the tar command to unpack it.
 #+end_src
 #+begin_src sh <<getNeidb.sh>>=
   wget -O data.bz2 \
@@ -14,56 +10,54 @@
   tar -jxvf data.bz2
 #+end_src
 #+begin_src latex
-  Inside the unzipped directory there are several files. The neighbors
-  database, timestamped for 2nd November 2026, the \textit{Salmonella
-    enterica} phylogenetic tree, the list of genome accessions used for
-  this report and a copy of the metadata as obtained on 18th November
-  2026.
+  Inside the unzipped directory there are several files: The
+  \textit{Salmonella enterica} phylogenetic tree, the list of genome
+  accessions used for this report and a copy of the metadata as obtained
+  on 18th November 2026.
 
-  The phylogeny and the accession files are kept for reproducibility and
-  data transparency. The other two files, the neighbors database, neidb,
-  and the genome associated metadata, are necessary to keep for
-  reproducibility purposes. We link both of them into our working
-  directory.
+  We provide the phylogeny and the accessions files to make the analysis
+  easier to follow. The metadata ensures the analysis can be
+  reproduced. We link the metadata into our working directory.
 #+end_src
 #+begin_src sh <<getNeidb.sh>>=
-  ln -s $(pwd)/data/2026_Nov_02.db $(pwd)/neidb
-  ln -s $(pwd)/data/sen.json $(pwd)/sen_2026_Nov_18.json
+  ln -s $(pwd)/data/sen.json sen_2026_Nov_18.json
 #+end_src
 #+begin_src latex
-  We check that our linked neighbors database is working.
+  We check we can access the neighbors database for this analysis, which
+  was generated on November 2, 2026.
 #+end_src
 #+begin_src sh <<getNeidb.sh>>=
-  taxi "homo sapiens" neidb |
+  taxi -r -D 2026_Nov_02.db "homo sapiens" |
       head
 #+end_src
 #+begin_src latex
   \section{Downloading the genome accessions}
-  We are now ready to start our analysis with \textit{Salmonella
-    enterica}. In a first glance we want to know how many genomes are
-  available and their assembly quality. Only afterwards can we download
-  the data and start our search for unique regions.
+  We are now ready to start our analysis of \textit{Salmonella
+    enterica}. Initially, we'd like to know how many genomes are
+  available and their assembly quality. Only afterwards do we download
+  the genome data and start our search for unique regions.
 
-  We start by obtaining the taxon ID associated with \textit{Salmonella
+  We begin by obtaining the taxon ID associated with \textit{Salmonella
     enterica}. To avoid printing all occurrences of the string we crop
   it to the first 10 entries.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
-  taxi "Salmonella enterica" neidb |
+  taxi -r -D 2026_Nov_02.db "Salmonella enterica" |
       head
 #+end_src
 #+begin_src latex
   Table~\ref{tab:Sen} shows the taxon ID, and parent taxon ID, for the
-  first 10 occurrences of the name \textit{Salmonella enterica}. There
-  we see that \textit{Salmonella enterica} has the taxon-ID 28901, and
-  its the direct parent of \textit{Salmonella enterica} subsp. enterica
-  (taxon ID 59201]. We also see that the two serovars we are interested
-    in \textit{Typhimurium} and \textit{Typhi} have the taxon-IDs 90371
-    and 90370, respectively.
+  first 10 occurrences of the name \textit{Salmonella
+    enterica}. \textit{S. enterica} has taxon-ID 28901, and it is the
+  direct parent of \textit{Salmonella enterica} subsp. enterica with
+  taxon-ID 59201. We also see that the two serovars we are interested
+  in, \textit{Typhimurium} and \textit{Typhi}, have taxon-IDs 90371 and
+  90370, respectively.
 
   \begin{table}[h]
     \center
-    \caption{Taxon and Parent ID for the first 10 entries of the name \textit{Salmonella enterica}.}
+    \caption{Taxon-IDs for the first 10 matches to the name
+      \textit{Salmonella enterica}, including their parents' taxon-IDs.}
     \label{tab:Sen}
     \begin{tabular}{rrl}
       \toprule
@@ -83,54 +77,51 @@
     \end{table}
 
   We can then quantify the number of genomes available for
-  \textit{S.enterica} . First we list all existing genomes, and then
-  restrict this to those that are complete.
+  \textit{S.enterica}. First we list all existing genomes, and then
+  restrict this to those that are assembled to the highest quality
+  level, complete.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
-  neighbors -l -o -g -t 28901 neidb|
+  neighbors -r -D 2026_Nov_02.db -l -o -g -t 28901 |
       wc -l
-  neighbors -l -L complete -o -g -t 28901 neidb|
+  neighbors -r -D 2026_Nov_02.db -l -L complete -o -g -t 28901 |
       wc -l
 #+end_src
 #+begin_export latex
-We get that there are 639,857 \textit{S.enterica} genomes but only
-0.5\% of them (3,251) are complete.
+So of the 639,857 \textit{S.enterica} genomes only 3,251, or 0.5\%,
+are complete.
 #+end_export
 #+begin_src latex
-  In a first trial we are only interested in the high-quality genomes so
-  those are the ones we focus on. We start by saving a list of their
-  genome accessions. We query the database with neighbors and the
-  process it with awk. We want to save two versions of this file. One
-  that contains both the genome accessions and the taxon IDs, and a
-  second version that contains only the genome accessions. To avoid
-  repeating a call to the neighbors program we make use of the
-  \texttt{tee} command. This will save an intermediate file called
-  taxID\_accessions and forward it to another awk command from which we
-  extract only the genome accessions and save the resulting list into
-  the Sen\_accessions.txt file.
+  We restrict our analysis to the 3,251 complete genomes for now. We
+  start by saving a list of their accessions. For this we query the
+  database with neighbors and process the result with awk. We want to
+  save two versions of this file. One that contains both the genome
+  accessions and the taxon IDs, and one that contains only the genome
+  accessions. To avoid calling \texttt{neighbors} twice, we make use of
+  the \texttt{tee} command. This saves its input to a file called
+  taxID\_accessions.txt and then forwards the input to another awk
+  command from which we extract only the genome accessions and save the
+  resulting list into the file Sen\_accessions.txt.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
-  neighbors -l -L complete -o -g -t 28901 neidb|
+  neighbors -r -D 2026_Nov_02.db -l -L complete -o -g -t 28901 |
       awk 'NR>1{print $2, $3}' |
       tee TaxID_accessions.txt |
       awk '{print $1}' > Sen_accessions.txt
 #+end_src
 #+begin_src latex
-  Before downloading the genome accessions we need to check their
-  metadata. This allows us to filter out potentially problematic
-  annotations of assemblies. We can obtain this information through the
-  use of the NCBI command line tools \texttt{datasets} and
+  Before downloading the genome accessions, we use their metadata to
+  filter out potentially problematic assemblies. We obtain this
+  information using of the NCBI command line tools \texttt{datasets} and
   \texttt{dataformat}~\cite{ole24:exp}.
 
-  We first use the datasets summary argument to retrieve the metadata of
-  our genome assemblies, and ask it to be returned as json format. Since
-  the metadata is not versioned, it may happen that this information has
-  changed since the writting of this documentation thus yielding
-  different results. To avoid that, we will download the current
-  metadata information, but use the information from the metadata file
-  frozen on 18th November 2026 to curate our data. This is the file we
-  linked into our working directory together with the neighbors
-  database.
+  We first use the \texttt{datasets} summary argument to retrieve the
+  metadata of our genome assemblies, and ask it to be returned in json
+  format. The metadata is not versioned and may change over time. To
+  keep our analysis stable, we download the current metadata
+  information, but use the information from the metadata file frozen on
+  18th November 2026 to curate our data. This is the file we linked into
+  our working directory.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
   datasets summary genome accession \
@@ -138,15 +129,14 @@ We get that there are 639,857 \textit{S.enterica} genomes but only
 	   --as-json-lines > sen.json
 #+end_src
 #+begin_src latex
-  We then use dataformat to convert the json file into table format. We
-  are particularly interested in the checking the columns regarding the
-  ANI check, assembly and annotation notes. For each genome we check the
-  ANI check was OK, if the annotation failed the completeness check or
-  if there are many frameshifted proteins or missing tRNA genes. Genome
-  assemblies that fail this check are removed from the analysis and will
-  not be downloaded. We save the curated list of accessions in the
-  accessions.txt file. This file should be identical to the one in the
-  data directory.
+  We then use \texttt{dataformat} to convert the json file into a
+  table. We are particularly interested in the ANI check and indications
+  of flaws in the assembly. Specifically, we ensure for each genome the
+  ANI check was OK, the annotation didn't fail the completeness check,
+  and contains neither frameshifted proteins nor missing tRNA
+  genes. Genome assemblies that fail this check are removed from the
+  analysis. We save the curated list of accessions in the accessions.txt
+  file. This file should be identical to the one in the data directory.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
   dataformat tsv genome --inputfile sen_2026_Nov_18.json \
@@ -159,7 +149,7 @@ We get that there are 639,857 \textit{S.enterica} genomes but only
       awk '{print $1}' > accessions.txt
 #+end_src
 #+begin_src latex
-  We download the 2946 remaining genomes with the dehydrated flag.
+  We download the 2946 remaining genomes in ``dehydrated'' format.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
   datasets download genome accession \
@@ -177,8 +167,9 @@ We get that there are 639,857 \textit{S.enterica} genomes but only
   Our last step is making sure our data is all available in a single
   location, the directory all.
 
-  We construct the directory, then we loop through all of the fasta
-  files downloaded with datasets and softlink them to the all directory.
+  We construct the directory, then loop through all of the fasta files
+  downloaded with \texttt{datasets} and softlink them to the all
+  directory.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
   mkdir -p all
@@ -191,6 +182,6 @@ We get that there are 639,857 \textit{S.enterica} genomes but only
       done
 #+end_src
 #+begin_src latex
-  We have now downloaded our curated set of geomes and are ready to move
-  onto the next step which is the construction of the phloygenetic tree.
+  We have now downloaded our curated set of genomes and are ready to
+  construct the phloygenetic tree from them.
 #+end_src

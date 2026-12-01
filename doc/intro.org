@@ -1,68 +1,81 @@
 #+begin_src latex
-    \chapter{Introduction}
+  \chapter{Introduction}
 
-    This document describes the search for marker regions in
-    \textit{Salmonella enterica}, more specifically \textit{S. enterica}
-    subs. enterica. At the moment we focus on two serovars: serovar
-    typhimurium and typhi, however in the future this can be expanded to
-    others.
+  This document describes the search for marker regions in
+  \textit{Salmonella enterica}, more specifically \textit{S. enterica}
+  subs. enterica. At the moment we focus on two serovars: serovar
+  typhimurium and typhi, however in the future this can be expanded to
+  others.
 
-    First we start by looking at the available data and downloading
-    it. Then we construct a phylogenetic tree which we query to search for
-    serovar Typhimurium and Typhi. Finally, we search for marker regions
-    that distinguish these two serovars from all others.
+  First we start by looking at the available data and downloading
+  it. Then we construct a phylogenetic tree which we query to search for
+  serovar Typhimurium and Typhi. Finally, we search for marker regions
+  that distinguish these two serovars from all others.
 
-    \section{Required programs}\label{sec:prog}
-    This report is written in a literate programming style. Meaning that
-    this document contains chunks of text interspersed with chunk of
-    code. The code in this report was tested in a unix-based command line
-    terminal the Windows Linux Subsystem (WSL) environment. However it
-    should run in any unix system such as linux or macOS with no further
-    problems.
+  \section{Required programs}\label{sec:prog}
+  This report is written in a literate programming style. Meaning that
+  this document contains chunks of text interspersed with chunk of
+  code. The code in this report was tested on Ubuntu 24.04 running under
+  the Windows Subsystem for Linux (WSL) under MS-Windows 11. However, it
+  should run in any unix system such as linux or macOS with little or no
+  modification.
 
-    Table~\ref{tab:prog} lists the required programs and packages, and
-    their version, used to run the scripts here described.
+  Table~\ref{tab:prog} lists the major programs and packages, including
+  their versions, required for running the scripts we construct. As
+  described in the README file, a convenient method for installing all
+  dependencies, albeit their latest versions, is to run the script
+  \texttt{setup.sh}
 
-    \begin{table}[h]
-      \center
-      \caption{List of packages and programs required for running the
-	scripts mentioned in this report.}
-      \label{tab:prog}
-      \begin{tabular}{rcl}
-	\toprule
-	Program & Version & Source\\
-	\midrule
-	Biobox~\cite{hau23:bio}    & v1.1 &\url{www.github.com/evolbioinf/biobox} \\
-	Datasets~\cite{ole24:exp}  & v18.33 & \url{www.ncbi.nlm.nih.gov/datasets/}\\
-	Dataformat~\cite{ole24:exp}& v18.33 & \url{www.ncbi.nlm.nih.gov/datasets/}\\
-	Neighbors~\cite{vie24:mar} & v3.0 &\url{www.github.com/evolbioinf/neighbors}\\
-	Phylonium~\cite{klo20:phy} & v1.7 & \url{www.github.com/evolbioinf/phylonium}\\
-	\bottomrule
-      \end{tabular}
-    \end{table}
+  \begin{table}[h]
+    \center
+    \caption{List of major packages and programs required for running the
+  	scripts constructed in this report.}
+    \label{tab:prog}
+    \begin{tabular}{rcl}
+  	\toprule
+  	Program & Version & Source\\
+  	\midrule
+  	Biobox~\cite{hau23:bio}    & v1.1 &\url{www.github.com/evolbioinf/biobox} \\
+  	Datasets~\cite{ole24:exp}  & v18.33 & \url{www.ncbi.nlm.nih.gov/datasets/}\\
+  	Dataformat~\cite{ole24:exp}& v18.33 & \url{www.ncbi.nlm.nih.gov/datasets/}\\
+  	Neighbors~\cite{vie24:mar} & v3.0 &\url{www.github.com/evolbioinf/neighbors}\\
+  	Phylonium~\cite{klo20:phy} & v1.7 & \url{www.github.com/evolbioinf/phylonium}\\
+  	\bottomrule
+    \end{tabular}
+  \end{table}
 
 
-    \section{Neighbors package}\label{sec:neidb}
+  \section{Neighbors package}\label{sec:neidb}
 
-    This report makes extensive use of the neighbors package available at
-    \url{https://github.com/evolBioInf/neighbors}~\cite{vie24:mar}. This
-    package consists of a set of 15 programs developed to query the NCBI
-    taxonomy and genomy database, as well to query and navigate
-    phylogenetic trees, in newick format.
+  This report makes extensive use of the neighbors package available
+  from the EvolBioInf page on Github. The neighbors package consists of
+  15 programs for finding the genome accessions available in Genbank for
+  a given target organism and its closest relatives, its
+  \emph{neighbors}.
 
-    Together with the neighbors programs we also provide a neighbors
-    server that is daily updated. The programs that query the NCBI
-    database can remotely connect to this server ensuring that we are
-    using the latest version of the databases. For reproducibility
-    purposes we freeze a copy once per month of the current
-    database. However, these are only stored temporarily. It is thus
-    recommended to download a copy of the database whenever you start a
-    new project or everytime you need a reproducible pipeline.
+  The neighbors package is based on the neighbors database, an Sqlite
+  database that links the NCBI taxonomy to the genome accessions in
+  Genbank. Roughly half of the programs in the package query this
+  database, the other half query phylogenies calculated from the genomes
+  looked up in the database.
 
-    The list of available databases can be found here:
-    \url{https://neighbors.evolbio.mpg.de/databases/}.
-
-    For this report we will use a neighbors database from 2nd November
-    2026. This database is approximately 1.4 GB and will be queried
-    locally.
+  The programs using the database can either query it locally or
+  remotely. The default remote database changes rapidly and is updated
+  daily. To make analyses reproducible, we provide time-stamped
+  snapshots of the database, which can be with the neighbors program
+  \texttt{listNeiDbs}. There are currently seven databases,
+  \begin{verbatim}
+  #Nr  Name
+  1    2026_Aug_01.db
+  2    2026_Jun_17.db
+  3    2026_Sep_01.db
+  4    latest
+  5    neidb
+  6    2026_Nov_02.db
+  7    test.db
+  \end{verbatim}
+  All databases in the list can be downloaded from
+  \begin{center}
+    \texttt{neighbors.evolbio.mpg.de/databases}
+  \end{center}
 #+end_src
