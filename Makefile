@@ -8,6 +8,9 @@ scripts:
 data:
 	make -C Tutorial data
 
+setup:
+	bash Scripts/setup.sh
+
 clean:
 	make -C doc clean
 	make -C Tutorial clean

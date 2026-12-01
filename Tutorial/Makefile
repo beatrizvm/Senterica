@@ -1,6 +1,6 @@
 data:
-	wget -O data.bz2 https://evolbio.files.academiccloud.de/s/BccpytNzzmoEFzE/download
-	tar -jxvf data.bz2
+	wget -O data.tar https://evolbio.files.academiccloud.de/s/B7dazp56Pe6aHMy/download
+	tar -xvf data.bz2
 scripts:
 	cp ../Scripts/* .
 clean:

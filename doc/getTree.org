@@ -2,13 +2,13 @@
   \chapter{Construct phylogenetic tree}
 
   To construct the phylogenetic tree, we use the program
-  \texttt{phylonium} (Table~\ref{tab:prog}) which calculates a distance
+  \texttt{phylonium} (\cref{tab:prog}) which calculates a distance
   matrix. We convert that to a phylogeny with \texttt{nj} and root the
   phylogeny at its midpoint with \texttt{midpoint}.
 
   The internal nodes of the tree are labelled and clusters are marked
   with the suffix ``c'' with the programs \texttt{land} and
-  \texttt{clusters} from \texttt{neighbors} (Table~\ref{tab:prog}).
+  \texttt{clusters} from \texttt{neighbors} (\cref{tab:prog}).
 
   Note that by default \texttt{phylonium} uses all processors available.
 #+end_src
@@ -22,7 +22,7 @@
 #+begin_src latex
   When run with 8 threads, \texttt{phylonium} required 19 minutes and
   15.14 GB of memory. This can run in a laptop. Since it is quite large,
-  we strip all of its node labels to get Figure~\ref{fig:sen}.
+  we strip all of its node labels to get \cref{fig:sen}.
 #+end_src
 #+begin_src sh <<constructTree.sh>>=
   land -l -r sen_original.nwk |
@@ -49,7 +49,7 @@
     \texttt{GCA\_006112595.2\_ASM611259v2\_genomic.fna}
   \end{center}
   This genome belongs to the taxon \emph{S. enterica} with taxon-ID
-  28901, so we would like to rename the corresponding leaf
+  28901, so we would like to rename it to the corresponding leaf
   \begin{center}
     \texttt{28901\_GCA\_006112595.2}
   \end{center}
@@ -57,7 +57,7 @@
   lists in one column the current name of the tree, the file name, and
   in the other column the new name we want to have.
 
-  First, we list the current names, sort them so they can in a moment be
+  First we list the current names, sort them so they can in a moment be
   joined to the table of taxon-IDs and genome accessions in
   TaxID\_accessions.txt, and construct the join key, which is just the
   genome accession.

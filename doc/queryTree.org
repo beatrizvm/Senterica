@@ -16,10 +16,10 @@
   how these are distributed among taxa. However, so far we have not look
   at the composition of our data. We are interested in knowing what are
   the most common organisms present in the phylogenetic
-  tree. Table~\ref{tab:freq} list the taxa with more than 100 genomes
-  and the percentage of the tree that they occupy. It can be seen that
-  almost one quarter of the tree (23.7\%) is occupied by genomes without
-  a serovar designation: \textit{S. enterica} or \textit{S. enterica}
+  tree. \cref{tab:freq} list the taxa with more than 100 genomes and the
+  percentage of the tree that they occupy. It can be seen that almost
+  one quarter of the tree (23.7\%) is occupied by genomes without a
+  serovar designation: \textit{S. enterica} or \textit{S. enterica}
   subsp. enterica.
 
   \begin{table}[h]
@@ -47,7 +47,7 @@
   \section{Salmonella enterica subsps enterica serovar Typhimurium}
 
   The typhimurium serovar (taxon ID 90371) is a direct child of
-  S. enterica subsps enterica (Table~\ref{tab:Sen}). We start by
+  S. enterica subsps enterica (\cref{tab:Sen}). We start by
   counting the number of genomes associated with this serovar in our
   phylogenetic tree.
 
@@ -67,7 +67,7 @@
   we know that there are genomes with no serovar information given we
   use the -u flag, for unknown, to mark the genomes labelled as either
   \textit{S.enterica} or \textit{S.enterica} subsp. enterica (See
-  Table~\ref{tab:Sen} for their taxon-IDs).
+  \cref{tab:Sen} for their taxon-IDs).
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
   fintac -H neidb\
@@ -75,13 +75,13 @@
 	 -t 90371 sen.nwk
 #+end_src
 #+begin_src latex
-  We obtain node 2342c, as a cluster as the target node where the
-  highest split score, 91.65\% is obtained (Figure~\ref{fig:finTm}). The
-  split score reflects how perfect the division between targets and
-  neighbors (non-targets) are. A perfect score of 100\% means they are
-  completely distinct from each other. In this case, we note that 173
-  genomes, labelled as something else, are included in the selected
-  node.
+  We obtain node 2342c, a cluster as the target node where the highest
+  split score, 91.65\% is obtained (\cref{fig:finTm}). The split score
+  reflects how perfect the division between targets and neighbors
+  (non-targets) are. A perfect score of 100\% means they are completely
+  distinct from each other. In this case, we note that 173 genomes,
+  labelled as something else, are included in the selected node, see the
+  neighbors column.
 
   \begin{figure}[h]
   \begin{verbatim}
@@ -93,13 +93,13 @@
   \label{fig:finTm}
   \end{figure}
 
-  We note that the node is also a cluster, which means the distance to
-  its parent is longer than the average distance to its leaves. See the
-  \texttt{neighbors} package documentation for a more precise
-  description of the clusters algorithm.
+  We note that the node is also a cluster, meaning the distance to the
+  parental branch is longer than the average branch length of its
+  children. For a more precise description see the \texttt{neighbors}
+  package documentation.
 
   We visualize the selected node, rooted on its parent node 2303c
-  (Figure~\ref{fig:typhimurium}).
+  (\cref{fig:typhimurium}).
 #+end_src
 #+begin_src sh <<typhimurium.sh>>= 
   pickle -t 2303c sen.nwk | plotTree &
@@ -128,7 +128,7 @@
   for every leaf hanging on the selected node we copy that to the
   respective folder.
 
-  We start with the target genomes. We list all the genomes present in
+  Starting with the target genomes we list all the genomes present in
   the selected node, and for each genome we create a link into our
   target directory. The program \texttt{fur} expects sequences to have a
   \.fasta sequence, which we also append.
@@ -143,9 +143,9 @@
       done
 #+end_src
 #+begin_src latex
-We then construct the neighbors dataset. For this we pick the tree on
-the parental node, and grab everything that is complementary to the
-target node.
+  The neighbors directory can now be also populated. For this we pick
+  the tree on the parental node, and grab everything that is
+  complementary to the target node.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
   pickle -t 2303c sen.nwk |
@@ -158,9 +158,10 @@ target node.
       done
 #+end_src
 #+begin_src latex
-  We construct the fur database. The \texttt{fur} program searches for
-  marker regions that are shared across all genomes in the target set
-  but absent from the neighbors.
+  The fur database is then constructed using as input the target and
+  neighbor sets we just constructed. The \texttt{fur} program searches
+  for marker regions that are shared across all genomes in the target
+  set but absent from the neighbors.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
   makeFurDb -o -t typhimurium/targets \
@@ -178,8 +179,7 @@ target node.
 #+end_src
 #+begin_src latex
   To obtain marker material it would be necessary to run \texttt{fur}
-  with megablast, obtaining 778 bp as shown in
-  Figure~\ref{fig:typhfur1}.
+  with megablast, obtaining 778 bp as shown in \cref{fig:typhfur1}.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
   fur -m -d typhimurium/typhimurium.db |
@@ -201,7 +201,7 @@ target node.
 #+begin_src latex
   \section{Salmonella enterica subsps enterica serovar Typhi}
   The serovary Typhi, taxonID 90370, is also a direct child of
-  S. enterica subsps. enterica as seen in Table~\ref{tab:freq}.
+  S. enterica subsps. enterica as seen in Table~\cref{tab:freq}.
 
   We start by counting the number of genomes associated with the typhi
   serovar that are included in our phylogenetic tree.
@@ -223,7 +223,7 @@ target node.
     There are 140 genomes with this taxon. We search the tree for a
     cluster, setting both the species and subspecies as unknown, and
     land on node 76c, parental node 75c. This node has a split score of
-    99.82\% (Figure~\ref{fig:finTp}).
+    99.82\% (\cref{fig:finTp}).
 
 
   \begin{figure}[h]
@@ -243,7 +243,7 @@ target node.
 #+end_src
 #+begin_src latex
   We subset the tree on the parentl node 2303c and visualize it in
-  Figure~\ref{fig:typhi}.
+  \cref{fig:typhi}.
 
     \begin{figure}[h]
       \center
@@ -302,7 +302,7 @@ target node.
 #+end_src
 #+begin_src latex
   In total we find 97 marker regions that comprise a total of 126,573
-  bp, excluding Ns, as shown in Figure~\ref{fig:typhifur}).
+  bp, excluding Ns, as shown in \cref{fig:typhifur}).
 
 
   \begin{figure}[h]

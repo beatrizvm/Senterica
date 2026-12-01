@@ -29,18 +29,18 @@
   \begin{table}[h]
     \center
     \caption{List of major packages and programs required for running the
-  	scripts constructed in this report.}
+      scripts constructed in this report.}
     \label{tab:prog}
     \begin{tabular}{rcl}
-  	\toprule
-  	Program & Version & Source\\
-  	\midrule
-  	Biobox~\cite{hau23:bio}    & v1.1 &\url{www.github.com/evolbioinf/biobox} \\
-  	Datasets~\cite{ole24:exp}  & v18.33 & \url{www.ncbi.nlm.nih.gov/datasets/}\\
-  	Dataformat~\cite{ole24:exp}& v18.33 & \url{www.ncbi.nlm.nih.gov/datasets/}\\
-  	Neighbors~\cite{vie24:mar} & v3.0 &\url{www.github.com/evolbioinf/neighbors}\\
-  	Phylonium~\cite{klo20:phy} & v1.7 & \url{www.github.com/evolbioinf/phylonium}\\
-  	\bottomrule
+      \toprule
+      Program & Version & Source\\
+      \midrule
+      Biobox~\cite{hau23:bio}    & v1.1 &\url{www.github.com/evolbioinf/biobox} \\
+      Datasets~\cite{ole24:exp}  & v18.33 & \url{www.ncbi.nlm.nih.gov/datasets/}\\
+      Dataformat~\cite{ole24:exp}& v18.33 & \url{www.ncbi.nlm.nih.gov/datasets/}\\
+      Neighbors~\cite{vie24:mar} & v3.0 &\url{www.github.com/evolbioinf/neighbors}\\
+      Phylonium~\cite{klo20:phy} & v1.7 & \url{www.github.com/evolbioinf/phylonium}\\
+      \bottomrule
     \end{tabular}
   \end{table}
 
@@ -60,22 +60,32 @@
   looked up in the database.
 
   The programs using the database can either query it locally or
-  remotely. The default remote database changes rapidly and is updated
-  daily. To make analyses reproducible, we provide time-stamped
-  snapshots of the database, which can be with the neighbors program
-  \texttt{listNeiDbs}. There are currently seven databases,
-  \begin{verbatim}
-  #Nr  Name
-  1    2026_Aug_01.db
-  2    2026_Jun_17.db
-  3    2026_Sep_01.db
-  4    latest
-  5    neidb
-  6    2026_Nov_02.db
-  7    test.db
-  \end{verbatim}
+  remotely. The default remote database is updated daily. To make
+  analyses reproducible, we provide time-stamped snapshots of the
+  database, which can be listed with the neighbors program
+  \texttt{listNeiDbs}. As of 25\textsuperscript{th} November 2026 there
+  are six listed databases as shown in \cref{tab:listDB}.
+
+  \begin{table}
+    \center
+    \caption{List of available neighbors databases as of 25\textsuperscript{th} November 2026.}
+    \label{tab:listDB}
+    \begin{tabular}{ll}
+      \toprule
+      N° & Name \\
+      \midrule
+      1 &  2026\_Aug\_01.db \\
+      2 &  2026\_Jun\_17.db \\
+      3 &  2026\_Sep\_01.db \\
+      5 &  neidb \\
+      6 &  2026\_Nov\_02.db \\
+      7 &  test.db \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+
   All databases in the list can be downloaded from
-  \begin{center}
-    \texttt{neighbors.evolbio.mpg.de/databases}
-  \end{center}
+  \url{neighbors.evolbio.mpg.de/databases}.For a better understanding of
+  how the neighbors databases are kept overtime check the corresponding
+  README file.
 #+end_src
