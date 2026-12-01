@@ -27,7 +27,7 @@
   was generated on November 2, 2026.
 #+end_src
 #+begin_src sh <<getNeidb.sh>>=
-  taxi -r -D 2026_Nov_02.db "homo sapiens" |
+  taxi -D 2026_Nov_02.db "homo sapiens" |
       head
 #+end_src
 #+begin_src latex
@@ -42,7 +42,7 @@
   it to the first 10 entries.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
-  taxi -r -D 2026_Nov_02.db "Salmonella enterica" |
+  taxi -D 2026_Nov_02.db "Salmonella enterica" |
       head
 #+end_src
 #+begin_src latex
@@ -82,9 +82,9 @@
   assembled end to end with no gaps.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
-  neighbors -r -D 2026_Nov_02.db -l -o -g -t 28901 |
+  neighbors -D 2026_Nov_02.db -l -o -g -t 28901 |
       wc -l
-  neighbors -r -D 2026_Nov_02.db -l -L complete -o -g -t 28901 |
+  neighbors -D 2026_Nov_02.db -l -L complete -o -g -t 28901 |
       wc -l
 #+end_src
 #+begin_export latex
@@ -104,7 +104,7 @@ are complete.
   resulting list into the file Sen\_accessions.txt.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
-  neighbors -r -D 2026_Nov_02.db -l -L complete -o -g -t 28901 |
+  neighbors -D 2026_Nov_02.db -l -L complete -o -g -t 28901 |
       awk 'NR>1{print $2, $3}' |
       tee TaxID_accessions.txt |
       awk '{print $1}' > Sen_accessions.txt

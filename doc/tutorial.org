@@ -1,14 +1,21 @@
 #+begin_src latex
   \chapter{Tutorial}
   This analysis is run from within the Tutorial directory. Standing at
-  the root of the repository we start by running make to compile the
-  scripts, if you haven't done so already.
+  the root of the repository we start by running the setup script to
+  install all necessary programs and packages. This only needs to be run
+  once. 
+#+end_src
+#+begin_src sh <<>>=
+make setup
+#+end_src
+#+begin_src latex
+  We are then ready to compile the scripts described in this report.
 #+end_src
 #+begin_src sh <<>>=
 make scripts
 #+end_src
 #+begin_src latex
-  We then move inside the tutorial directory and copy all of our scripts
+  Then move inside the tutorial directory and copy all of the scripts
   there.
 #+end_src
 #+begin_src sh <<>>=

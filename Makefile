@@ -14,4 +14,5 @@ setup:
 clean:
 	make -C doc clean
 	make -C Tutorial clean
-	rm -f Scripts/*
+	find Scripts/ ! -name 'setup.sh' -type f -exec rm -f {} +
+
