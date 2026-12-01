@@ -12,11 +12,10 @@
 *.fls
 *.*latexmk
 *.sh
-!setup.sh
+!Scripts/setup.sh
 *.xml
 *.bcf
 *.blg
 *.txt
 *.nwk
 *.json
-Scripts/
