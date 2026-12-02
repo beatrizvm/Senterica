@@ -70,7 +70,7 @@
   \cref{tab:Sen} for their taxon-IDs).
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
-  fintac -H neidb\
+  fintac -D 2026_Nov_02.db\
 	 -u "28901|59201" \
 	 -t 90371 sen.nwk
 #+end_src
@@ -108,9 +108,9 @@
 
   \begin{figure}[h]
     \center
-    \includegraphics[width=0.6\textwidth]{typhimurium1Fig}
-    \caption{Selected target node for serovar typhimurium and its
-      closest neighbors.}
+    \includegraphics[width=0.85\textwidth]{typhimurium.eps}
+    \caption{Selected target node (P) for serovar typhimurium and its
+      closest neighbors (N). Node labels are hidden.}
     \label{fig:typhimurium}
   \end{figure}
 
@@ -130,16 +130,23 @@
 
   Starting with the target genomes we list all the genomes present in
   the selected node, and for each genome we create a link into our
-  target directory. The program \texttt{fur} expects sequences to have a
+  target directory. Since the leaf nodes do not match the file names it
+  is necessary to parse this information first. For each leaf label we
+  print out the genome accession, find the corresponding genomic file
+  and remove the path to it from our call. We can then 
+
+  The program \texttt{fur} expects sequences to have a
   \.fasta sequence, which we also append.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
   pickle 2342c sen.nwk|
-      grep -v '#' |
+      awk -F '_' 'NR>2{print $2"_"$3}' |
+      grep -f - names.txt |
+      awk '{print $2}' |
       while read line;
       do
 	  ln -sf $(pwd)/all/${line} \
-	     $(pwd)/typhimurium/targets/${line}.fasta
+	     $(pwd)/typhimurium/targets/${line}
       done
 #+end_src
 #+begin_src latex
@@ -150,11 +157,13 @@
 #+begin_src sh <<typhimurium.sh>>=
   pickle -t 2303c sen.nwk |
       pickle -c 2342c |
-      grep -v '#' |
+      awk -F '_' 'NR>2{print $2"_"$3}' |
+      grep -f - names.txt |
+      awk '{print $2}' |
       while read line;
       do
 	  ln -sf $(pwd)/all/${line} \
-	     $(pwd)/typhimurium/neighbors/${line}.fasta
+	     $(pwd)/typhimurium/neighbors/${line}
       done
 #+end_src
 #+begin_src latex
@@ -215,7 +224,7 @@
   to find where these genomes are localized in our tree.
 #+end_src
 #+begin_src sh <<typhi.sh>>=
-  fintac -H neidb\
+  fintac -D 2026_Nov_02.db\
 	 -u "28901|59201"\
 	 -t 90370 sen.nwk
 #+end_src
@@ -247,8 +256,9 @@
 
     \begin{figure}[h]
       \center
-      \includegraphics[width=0.65\textwidth]{typhiFig}
-      \caption{Subtree for serovar typhi}
+      \includegraphics[width=0.85\textwidth]{typhi.eps}
+      \caption{Selected target node for serovar typhi (P) and its
+	closest neighbors (N). Leaf nodes are hidden.}
       \label{fig:typhi}
     \end{figure}
 
@@ -263,11 +273,13 @@
 #+end_src
 #+begin_src sh <<typhi.sh>>=
   pickle 76c sen.nwk |
-      grep -v '#' |
+      awk -F '_' 'NR>2{print $2"_"$3}' |
+      grep -f - names.txt |
+      awk '{print $2}' |
       while read line;
       do
 	  ln -sf $(pwd)/all/${line} \
-	     $(pwd)/typhi/targets/${line}.fasta
+	     $(pwd)/typhi/targets/${line}
       done
 #+end_src
 #+begin_src latex
@@ -277,11 +289,13 @@
 #+begin_src sh <<typhi.sh>>=
   pickle -t 75c sen.nwk |
       pickle -c 76c |
-      grep -v '#' |
+      awk -F '_' 'NR>2{print $2"_"$3}'|
+      grep -f - names.txt |
+      awk '{print $2}'|
       while read line;
       do
 	  ln -sf $(pwd)/all/${line} \
-	     $(pwd)/typhi/neighbors/${line}.fasta
+	     $(pwd)/typhi/neighbors/${line}
       done
 #+end_src
 #+begin_src latex

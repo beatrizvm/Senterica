@@ -5,9 +5,9 @@
   We download our auxiliary data and use the tar command to unpack it.
 #+end_src
 #+begin_src sh <<getNeidb.sh>>=
-  wget -O data.bz2 \
-       https://evolbio.files.academiccloud.de/s/BccpytNzzmoEFzE/download
-  tar -jxvf data.bz2
+  wget -O data.tar \
+       https://evolbio.files.academiccloud.de/s/B7dazp56Pe6aHMy/download
+  tar -xvf data.tar
 #+end_src
 #+begin_src latex
   Inside the unzipped directory there are several files: The
