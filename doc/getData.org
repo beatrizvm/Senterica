@@ -76,10 +76,10 @@
     \end{tabular}
     \end{table}
 
-  We can then quantify the number of genomes available for
-  \textit{S.enterica}. First we list all existing genomes, and then
-  restrict this to those that are marked as complete. That is they are
-  assembled end to end with no gaps.
+  The number of genomes available for \textit{S.enterica} can now be
+  counted. To do so, we list all existing genomes, and then restrict
+  this to those that are marked as complete. That is they are assembled
+  end to end with no gaps.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
   neighbors -D 2026_Nov_02.db -l -o -g -t 28901 |
@@ -88,14 +88,14 @@
       wc -l
 #+end_src
 #+begin_export latex
-So of the 639,857 \textit{S.enterica} genomes only 3,251, or 0.5\%,
-are complete.
+Of the 639,857 \textit{S.enterica} genomes only 3,251, or 0.5\%, are
+complete.
 #+end_export
 #+begin_src latex
-  We restrict our analysis to the 3,251 complete genomes for now. We
-  start by saving a list of their accessions. For this we query the
-  database with neighbors and process the result with awk. We want to
-  save two versions of this file. One that contains both the genome
+  This analysis is thus restricted to the 3,251 complete genomes. First,
+  it is necessary to list all their genome accessions. For this we query
+  the database with neighbors and process the result with awk. We want
+  to save two versions of this file. One that contains both the genome
   accessions and the taxon IDs, and one that contains only the genome
   accessions. To avoid calling \texttt{neighbors} twice, we make use of
   the \texttt{tee} command. This saves its input to a file called
@@ -110,18 +110,17 @@ are complete.
       awk '{print $1}' > Sen_accessions.txt
 #+end_src
 #+begin_src latex
-  Before downloading the genome accessions, we use the metadata to
-  filter out potentially problematic assemblies. We obtain this
-  information using of the NCBI command line tools \texttt{datasets} and
-  \texttt{dataformat}~\cite{ole24:exp}.
+  The metadata information is used to filter out potentially problematic
+  assemblies. We obtain this information using of the NCBI command line
+  tools \texttt{datasets} and \texttt{dataformat}~\cite{ole24:exp}.
 
   We first use the \texttt{datasets} summary argument to retrieve the
   metadata of our genome assemblies, and ask it to be returned in json
   format. The metadata is not versioned and may change over time. To
-  keep our analysis stable, we download the current metadata
-  information, but use the information from the metadata file frozen on
-  18th November 2026 to curate our data. This is the file we linked into
-  our working directory.
+  keep the analysis stable we the information from the metadata file
+  frozen on 18th November 2026 to curate our data. This is the file we
+  linked into our working directory. Still we show how to download the
+  current version of the metadata.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
   datasets summary genome accession \
@@ -129,14 +128,15 @@ are complete.
 	   --as-json-lines > sen.json
 #+end_src
 #+begin_src latex
-  We then use \texttt{dataformat} to convert the json file into a
+  \texttt{dataformat} is then used to convert the json file into a
   table. We are particularly interested in the ANI check and indications
   of flaws in the assembly. Specifically, we ensure for each genome the
   ANI check was OK, the annotation didn't fail the completeness check,
   and that they contain neither frameshifted proteins nor missing tRNA
   genes. Genome assemblies that fail this check are removed from the
-  analysis. We save the curated list of accessions in the accessions.txt
-  file. This file should be identical to the one in the data directory.
+  analysis. The curated list of accessions is then saved in
+  accessions.txt. This file should be identical to the one in the data
+  directory.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
   dataformat tsv genome --inputfile sen_2026_Nov_18.json \
@@ -149,7 +149,7 @@ are complete.
       awk '{print $1}' > accessions.txt
 #+end_src
 #+begin_src latex
-  We download the 2946 remaining genomes in ``dehydrated'' format.
+  We download the 2,946 remaining genomes in ``dehydrated'' format.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
   datasets download genome accession \
@@ -164,12 +164,12 @@ are complete.
   datasets rehydrate --directory .
 #+end_src
 #+begin_src latex
-  Our last step is making sure our data is all available in a single
-  location, the directory all.
+  The last step is making sure all data is available in a single
+  location, the directory \textit{all/}.
 
-  We construct the directory, then loop through all of the fasta files
-  downloaded with \texttt{datasets} and softlink them to the
-  \textit{all/} directory.
+  The \textit{all/} directory is constructed and we loop through all of
+  the downloaded fasta files with \texttt{datasets} and softlink them to
+  the \textit{all/} directory.
 #+end_src
 #+begin_src sh <<queryNCBI.sh>>=
   mkdir -p all
@@ -182,6 +182,6 @@ are complete.
       done
 #+end_src
 #+begin_src latex
-  We have now downloaded our curated set of genomes and are ready to
-  construct the phloygenetic tree from them.
+  The curated set of genomes are now downloaded and can be used to
+  construct the global \textit{S. enterica} phylogenetic tree.
 #+end_src

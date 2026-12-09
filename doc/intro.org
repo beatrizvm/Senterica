@@ -7,10 +7,10 @@
   typhimurium and typhi, however in the future this can be expanded to
   others.
 
-  First we start by looking at the available data and downloading
-  it. Then we construct a phylogenetic tree which we query to search for
-  serovar Typhimurium and Typhi. Finally, we search for marker regions
-  that distinguish these two serovars from all others.
+  The first step is to look at the available data and download it. Then
+  we construct a phylogenetic tree which we query to search for serovar
+  Typhimurium and Typhi. Finally, we search for marker regions that
+  distinguish these two serovars from all others.
 
   \section{Required programs}\label{sec:prog}
   This report is written in a literate programming style. Meaning that
@@ -31,7 +31,7 @@
     \caption{List of major packages and programs required for running the
       scripts constructed in this report.}
     \label{tab:prog}
-    \begin{tabular}{rcl}
+    \begin{tabular}{rll}
       \toprule
       Program & Version & Source\\
       \midrule
@@ -47,10 +47,10 @@
 
   \section{Neighbors package}\label{sec:neidb}
 
-  This report makes extensive use of the neighbors package available
-  from the EvolBioInf page on Github. The neighbors package consists of
-  15 programs for finding the genome accessions available in Genbank for
-  a given target organism and its closest relatives, its
+  This report makes extensive use of the \texttt{neighbors} package
+  available from the EvolBioInf page on Github. The neighbors package
+  consists of 15 programs for finding the genome accessions available in
+  Genbank for a given target organism and its closest relatives, its
   \emph{neighbors}.
 
   The neighbors package is based on the neighbors database, an Sqlite
@@ -59,16 +59,17 @@
   database, the other half query phylogenies calculated from the genomes
   looked up in the database.
 
-  The programs using the database can either query it locally or
+  The programs using the database can query it either locally or
   remotely. The default remote database is updated daily. To make
   analyses reproducible, we provide time-stamped snapshots of the
   database, which can be listed with the neighbors program
   \texttt{listNeiDbs}. As of 25\textsuperscript{th} November 2026 there
   are six listed databases as shown in \cref{tab:listDB}.
 
-  \begin{table}
+  \begin{table}[h]
     \center
-    \caption{List of available neighbors databases as of 25\textsuperscript{th} November 2026.}
+    \caption{List of available neighbors databases as of
+      25\textsuperscript{th} November 2026.}
     \label{tab:listDB}
     \begin{tabular}{ll}
       \toprule
@@ -85,7 +86,7 @@
   \end{table}
 
   All databases in the list can be downloaded from
-  \url{neighbors.evolbio.mpg.de/databases}.For a better understanding of
-  how the neighbors databases are kept overtime check the corresponding
-  README file.
+  \url{neighbors.evolbio.mpg.de/databases}. For a better understanding
+  of how the neighbors databases are kept over time check the
+  corresponding README file.
 #+end_src

@@ -12,10 +12,10 @@
 
   \section{Quantifying the phylogenetic tree}
 
-  Our phylogenetic tree contains 2,946 genomes and we would like to know
-  how these are distributed among taxa. However, so far we have not look
-  at the composition of our data. We are interested in knowing what are
-  the most common organisms present in the phylogenetic
+  The phylogenetic tree contains 2,946 genomes and we would like to know
+  how these are distributed among taxa. However, so far we have not
+  looked at the composition of our data. We are interested in knowing
+  what are the most common organisms present in the phylogenetic
   tree. \cref{tab:freq} list the taxa with more than 100 genomes and the
   percentage of the tree that they occupy. It can be seen that almost
   one quarter of the tree (23.7\%) is occupied by genomes without a
@@ -47,25 +47,22 @@
   \section{Salmonella enterica subsps enterica serovar Typhimurium}
 
   The typhimurium serovar (taxon ID 90371) is a direct child of
-  S. enterica subsps enterica (\cref{tab:Sen}). We start by
-  counting the number of genomes associated with this serovar in our
-  phylogenetic tree.
-
-  We start by counting the number of genomes for this serovar in our
-  dataset. For this we pick our tree by its root, node 1, and count the
-  number of times the taxon ID for this serovar shows up.
+  S. enterica subsps enterica (\cref{tab:Sen}). First the number of
+  genomes associated with this serovar present in the phylogenetic tree
+  are counted. For this we pick our tree by its root, node 1, and count
+  the number of times the taxon ID for this serovar shows up.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
   pickle 1 sen.nwk |
       grep -c "^90371_"
 #+end_src
 #+begin_src latex
-  To find that we downloaded 269 genomes named as serovar
+  To find that it contains 269 entries identified as serovar
   Typhimurium. We query the tree with \texttt{fintac} to identify the
-  target clade where our genomes are. We use the hierarchical matching,
-  to also include taxonomic children in our query. Additionally, since
-  we know that there are genomes with no serovar information given we
-  use the -u flag, for unknown, to mark the genomes labelled as either
+  target clade where our genomes are. We use hierarchical matching, to
+  also include taxonomic children in our query. Additionally, since we
+  know that there are genomes with no serovar information given the -u
+  flag, for unknown, is used to mark the genomes labelled as either
   \textit{S.enterica} or \textit{S.enterica} subsp. enterica (See
   \cref{tab:Sen} for their taxon-IDs).
 #+end_src
@@ -75,13 +72,12 @@
 	 -t 90371 sen.nwk
 #+end_src
 #+begin_src latex
-  We obtain node 2342c, a cluster as the target node where the highest
-  split score, 91.65\% is obtained (\cref{fig:finTm}). The split score
-  reflects how perfect the division between targets and neighbors
-  (non-targets) are. A perfect score of 100\% means they are completely
-  distinct from each other. In this case, we note that 173 genomes,
-  labelled as something else, are included in the selected node, see the
-  neighbors column.
+  Node 2342c, a cluster, has the highest split score of 91.65\%
+  (\cref{fig:finTm}). The split score reflects how perfect the division
+  between targets and neighbors (non-targets) are. A perfect score of
+  100\% means they are completely distinct from each other. In this
+  case, we note that 173 genomes, labelled as something else, are
+  included in the selected node, see the neighbors column.
 
   \begin{figure}[h]
   \begin{verbatim}
@@ -93,50 +89,46 @@
   \label{fig:finTm}
   \end{figure}
 
-  We note that the node is also a cluster, meaning the distance to the
+  Since the node is also a cluster, it means that the distance to the
   parental branch is longer than the average branch length of its
   children. For a more precise description see the \texttt{neighbors}
   package documentation.
 
-  We visualize the selected node, rooted on its parent node 2303c
-  (\cref{fig:typhimurium}).
+  \cref{fig:typhimurium} shows the selected node ($P$) and its closest
+  relatives the neighbors ($N$), rooted on its parent node 2303c.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>= 
   pickle -t 2303c sen.nwk | plotTree &
 #+end_src
 #+begin_src latex
 
-  \begin{figure}[h]
-    \center
-    \includegraphics[width=0.85\textwidth]{typhimurium.eps}
-    \caption{Selected target node (P) for serovar typhimurium and its
-      closest neighbors (N). Node labels are hidden.}
-    \label{fig:typhimurium}
-  \end{figure}
+    \begin{figure}[h]
+      \center
+      \includegraphics[width=0.85\textwidth]{typhimurium.eps}
+      \caption{Selected target node (P) for serovar typhimurium and its
+	closest neighbors (N). Node labels are hidden.}
+      \label{fig:typhimurium}
+    \end{figure}
 
-  We then search for marker regions that are shared across every genome
-  in the target clade.
-
-  First we make the target and neighbor directories where we will place
-  our genomes of interest.
+    Then search for marker regions that are shared across every genome
+    in the target clade.
+    First we make the target and neighbor directories where we will place
+    our genomes of interest.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
   mkdir -p typhimurium/targets typhimurium/neighbors
 #+end_src
 #+begin_src latex
-  We then populate these directories. For that we query our tree, and
-  for every leaf hanging on the selected node we copy that to the
-  respective folder.
+  The target and neighbor directories can then be populated. For that we
+  query our tree, and for every leaf hanging on the selected node we
+  copy that to the respective folder.
 
-  Starting with the target genomes we list all the genomes present in
-  the selected node, and for each genome we create a link into our
-  target directory. Since the leaf nodes do not match the file names it
-  is necessary to parse this information first. For each leaf label we
-  print out the genome accession, find the corresponding genomic file
-  and remove the path to it from our call. We can then 
-
-  The program \texttt{fur} expects sequences to have a
-  \.fasta sequence, which we also append.
+  Starting with the target genomes (P) we list all the genomes entries
+  present in the selected node, and for each entry create a link into
+  our target directory. Since the leaf nodes do not match the file names
+  it is necessary to parse this information first. For each leaf label
+  we print out the genome accession, find the corresponding genomic file
+  and remove the path to it from our call.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
   pickle 2342c sen.nwk|
@@ -150,9 +142,9 @@
       done
 #+end_src
 #+begin_src latex
-  The neighbors directory can now be also populated. For this we pick
+  The neighbors directory can now also be populated. For this we pick
   the tree on the parental node, and grab everything that is
-  complementary to the target node.
+  complementary (-c flag) to the target node.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
   pickle -t 2303c sen.nwk |
@@ -167,10 +159,10 @@
       done
 #+end_src
 #+begin_src latex
-  The fur database is then constructed using as input the target and
-  neighbor sets we just constructed. The \texttt{fur} program searches
-  for marker regions that are shared across all genomes in the target
-  set but absent from the neighbors.
+  The fur database constructed using as input the target and neighbor
+  sets we just constructed. The \texttt{fur} program searches for marker
+  regions that are shared across all genomes in the target set but
+  absent from the neighbors.
 #+end_src
 #+begin_src sh <<typhimurium.sh>>=
   makeFurDb -o -t typhimurium/targets \
@@ -212,16 +204,19 @@
   The serovary Typhi, taxonID 90370, is also a direct child of
   S. enterica subsps. enterica as seen in Table~\cref{tab:freq}.
 
-  We start by counting the number of genomes associated with the typhi
-  serovar that are included in our phylogenetic tree.
+  The first step is to count the number of entries associated with typhi
+  serovar that are present in the phylogenetic tree.
 #+end_src
 #+begin_src sh <<typhi.sh>>=
   pickle 1 sen.nwk |
       grep -c "^90370_"
 #+end_src
 #+begin_src latex
-  We count 140 genomes in our phylogenetic tree. Next, we query the tree
-  to find where these genomes are localized in our tree.
+  To find there are 140 entries in the phylogenetic tree. Next, we query
+  the tree to localize these genomes in the tree.  Again, using
+  \texttt{fintac} with hierarchical matching and flagging the entries
+  marked with \textit{S. enterica} or \textit{S. enterica subsp
+    enterica} as unknown.
 #+end_src
 #+begin_src sh <<typhi.sh>>=
   fintac -D 2026_Nov_02.db\
@@ -229,11 +224,9 @@
 	 -t 90370 sen.nwk
 #+end_src
 #+begin_src latex
-    There are 140 genomes with this taxon. We search the tree for a
-    cluster, setting both the species and subspecies as unknown, and
-    land on node 76c, parental node 75c. This node has a split score of
-    99.82\% (\cref{fig:finTp}).
-
+  Node 76c, a cluster, contains the best split score of
+  99.82\%. \cref{fig:finTp} shows the target node ($P$) and its closest
+  relatives ($N$) rooted on the parental node 75c.
 
   \begin{figure}[h]
   \begin{verbatim}

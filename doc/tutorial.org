@@ -1,26 +1,32 @@
 #+begin_src latex
   \chapter{Tutorial}
+  Assuming the associated git repository was cloned.
+#+end_src
+#+begin_src sh <<>>=
+git clone https://github.com/beatrizvm/Senterica.git
+#+end_src
+#+begin_src latex
   This analysis is run from within the Tutorial directory. Standing at
   the root of the repository we start by running the setup script to
   install all necessary programs and packages. This only needs to be run
-  once. 
+  once.
 #+end_src
 #+begin_src sh <<>>=
 make setup
 #+end_src
 #+begin_src latex
-  We are then ready to compile the scripts described in this report.
+  The scripts present in this report are compiled with make.
 #+end_src
 #+begin_src sh <<>>=
 make scripts
 #+end_src
 #+begin_src latex
-  Then move inside the tutorial directory and copy all of the scripts
-  there.
+  A copy of the scripts should now be present in the directory
+  \textit{Tutorial}. Move there and list them.
 #+end_src
 #+begin_src sh <<>>=
   cd Tutorial
-  cp ../Scripts/* .
+  ls *
 #+end_src
 #+begin_src latex
   The described scripts can then be run in order. We start by
@@ -46,7 +52,8 @@ make scripts
 #+begin_src latex
   The next step is the constructing of the phylogenetic tree. This step
   is the longest and can take aproximately 20 minutes and 15 GB of
-  memory.
+  memory, depending on the computer and the number of processors
+  available.
 
   The data directory downloaded in the first step contains a ready made
   and relabelled tree if you do not wish to run this step.
